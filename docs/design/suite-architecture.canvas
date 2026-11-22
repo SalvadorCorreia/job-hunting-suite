@@ -1,0 +1,946 @@
+{
+	"nodes": [
+		{
+			"id": "legend",
+			"type": "group",
+			"label": "Key: colour and tag say who owns each part",
+			"x": 0,
+			"y": 0,
+			"width": 2650,
+			"height": 251
+		},
+		{
+			"id": "k_suite",
+			"type": "text",
+			"text": "**Suite code**\n`suite code`\nour own code; tagged 'offered upstream' when career-ops gets it first",
+			"x": 40,
+			"y": 40,
+			"width": 290,
+			"height": 171,
+			"color": "5"
+		},
+		{
+			"id": "k_co",
+			"type": "text",
+			"text": "**career-ops**\n`career-ops`\nupstream core, a pinned submodule",
+			"x": 420,
+			"y": 40,
+			"width": 290,
+			"height": 171,
+			"color": "4"
+		},
+		{
+			"id": "k_plug",
+			"type": "text",
+			"text": "**career-ops plugin**\n`career-ops plugin`\ninstalled through career-ops",
+			"x": 800,
+			"y": 40,
+			"width": 290,
+			"height": 171,
+			"color": "3"
+		},
+		{
+			"id": "k_trial",
+			"type": "text",
+			"text": "**Trial**\n`trial: adopt or drop`\ncandidate tried in M1-M6, then adopted or dropped",
+			"x": 1180,
+			"y": 40,
+			"width": 290,
+			"height": 171,
+			"color": "2"
+		},
+		{
+			"id": "k_vault",
+			"type": "text",
+			"text": "**Vault note**\n`vault note`\noptional: what you read and edit in Obsidian",
+			"x": 1560,
+			"y": 40,
+			"width": 290,
+			"height": 171,
+			"color": "6"
+		},
+		{
+			"id": "k_priv",
+			"type": "text",
+			"text": "**Red: private, or a rule**\n`private data, rule or decision`\ndata no model reads; also rules and open points",
+			"x": 1940,
+			"y": 40,
+			"width": 290,
+			"height": 171,
+			"color": "1"
+		},
+		{
+			"id": "k_out",
+			"type": "text",
+			"text": "**Outside, or you**\n`outside service`\ngrey: a service we connect to, or a step you take",
+			"x": 2320,
+			"y": 40,
+			"width": 290,
+			"height": 171
+		},
+		{
+			"id": "l1",
+			"type": "group",
+			"label": "1. Profile: in your vault if you use one (optional), at the privacy level you choose",
+			"x": 0,
+			"y": 361,
+			"width": 2270,
+			"height": 516
+		},
+		{
+			"id": "p_you",
+			"type": "text",
+			"text": "**You**\n`you`\nanswer interviews, hand over CVs, confirm facts",
+			"x": 40,
+			"y": 401,
+			"width": 290,
+			"height": 195
+		},
+		{
+			"id": "p_sk",
+			"type": "text",
+			"text": "**Profile skills**\n`suite code`\nonboard (vault if wanted, and the career-ops data folder), profile-import, profile-interview, values-interview",
+			"x": 420,
+			"y": 401,
+			"width": 290,
+			"height": 195,
+			"color": "5"
+		},
+		{
+			"id": "p_prof",
+			"type": "text",
+			"text": "**Profile, Skills, Projects, Scoring**\n`vault note`\nfacts with verified and cv_visibility (hide / ask)",
+			"x": 800,
+			"y": 401,
+			"width": 290,
+			"height": 195,
+			"color": "6"
+		},
+		{
+			"id": "p_met",
+			"type": "text",
+			"text": "**Metrics refresh**\n`suite code`\nlive project numbers, rounded down",
+			"x": 1180,
+			"y": 401,
+			"width": 290,
+			"height": 195,
+			"color": "5"
+		},
+		{
+			"id": "p_exp",
+			"type": "text",
+			"text": "**Bridge: export**\n`suite code`\nhide never leaves the vault; ask only after your OK. Upstream: C3",
+			"x": 1560,
+			"y": 401,
+			"width": 290,
+			"height": 195,
+			"color": "5"
+		},
+		{
+			"id": "p_co",
+			"type": "text",
+			"text": "**.career-ops profile files**\n`vault, hidden folder`\ncv.md, config/profile.yml, career-profile.yml",
+			"x": 1940,
+			"y": 401,
+			"width": 290,
+			"height": 195,
+			"color": "6"
+		},
+		{
+			"id": "p_priv",
+			"type": "text",
+			"text": "**Privacy level**\n`private data, rule or decision`\nchosen when the profile is created: what no model may read (name, contacts, repo links...). Same-length placeholders at import, export, CV and forms; real values return after the last model step. MVP: the owner's level",
+			"x": 420,
+			"y": 666,
+			"width": 670,
+			"height": 171,
+			"color": "1"
+		},
+		{
+			"id": "p_novault",
+			"type": "text",
+			"text": "**Without a vault**\n`career-ops`\nthe profile lives in career-ops' own files; vault export and render are off",
+			"x": 1180,
+			"y": 666,
+			"width": 670,
+			"height": 171,
+			"color": "4"
+		},
+		{
+			"id": "l2",
+			"type": "group",
+			"label": "2. Find and judge: daily, started by the suite timer",
+			"x": 0,
+			"y": 987,
+			"width": 2650,
+			"height": 516
+		},
+		{
+			"id": "f_boards",
+			"type": "text",
+			"text": "**Job boards, ATS APIs**\n`outside service`",
+			"x": 40,
+			"y": 1027,
+			"width": 290,
+			"height": 195
+		},
+		{
+			"id": "f_alerts",
+			"type": "text",
+			"text": "**Job alert emails**\n`outside service`\nGmail Job Alerts label",
+			"x": 40,
+			"y": 1292,
+			"width": 290,
+			"height": 171
+		},
+		{
+			"id": "f_scan",
+			"type": "text",
+			"text": "**Scan**\n`career-ops`\ndedupe, liveness, certain filters. Upstream: C1 Portuguese and EU sources",
+			"x": 420,
+			"y": 1027,
+			"width": 290,
+			"height": 195,
+			"color": "4"
+		},
+		{
+			"id": "f_ingest",
+			"type": "text",
+			"text": "**Alert ingest**\n`career-ops plugin`\nbundled gmail plugin or linkedin-alerts; the suite's research-add until one is adopted",
+			"x": 420,
+			"y": 1292,
+			"width": 290,
+			"height": 171,
+			"color": "3"
+		},
+		{
+			"id": "f_eval",
+			"type": "text",
+			"text": "**Triage and evaluate**\n`career-ops`\ntwo passes; posting text handled as untrusted; salary benchmarks; the model sees the posting and only the facts it needs",
+			"x": 800,
+			"y": 1027,
+			"width": 290,
+			"height": 195,
+			"color": "4"
+		},
+		{
+			"id": "f_score",
+			"type": "text",
+			"text": "**Per-criterion scorer**\n`suite for now, offered upstream`\nyour criteria rated with quotes; score.py adds up; unknowns become questions. Upstream: C5",
+			"x": 1180,
+			"y": 1027,
+			"width": 290,
+			"height": 195,
+			"color": "5"
+		},
+		{
+			"id": "f_comp",
+			"type": "text",
+			"text": "**Company signals**\n`suite for now, offered upstream`\nlegal entity, status, funding, company type. Upstream: C12",
+			"x": 1560,
+			"y": 1027,
+			"width": 290,
+			"height": 195,
+			"color": "5"
+		},
+		{
+			"id": "f_rend",
+			"type": "text",
+			"text": "**Bridge: render**\n`suite code`\ncareer-ops files into schema notes; vault mode only",
+			"x": 1940,
+			"y": 1027,
+			"width": 290,
+			"height": 195,
+			"color": "5"
+		},
+		{
+			"id": "f_notes",
+			"type": "text",
+			"text": "**Positions, Companies, digest**\n`vault note`\nread each morning; old notes kept read-only",
+			"x": 2320,
+			"y": 1027,
+			"width": 290,
+			"height": 195,
+			"color": "6"
+		},
+		{
+			"id": "l3",
+			"type": "group",
+			"label": "3. Apply: you choose, code does the forms",
+			"x": 0,
+			"y": 1613,
+			"width": 1890,
+			"height": 805
+		},
+		{
+			"id": "a_you",
+			"type": "text",
+			"text": "**You**\n`you`\npick positions, or approve a batch the suite suggests",
+			"x": 40,
+			"y": 1870,
+			"width": 290,
+			"height": 267
+		},
+		{
+			"id": "a_cv",
+			"type": "text",
+			"text": "**Tailored CV**\n`career-ops`\nlatex mode with our one-page ats template; fact gate; ATS check. Upstream: C4 page fill",
+			"x": 420,
+			"y": 1870,
+			"width": 290,
+			"height": 267,
+			"color": "4"
+		},
+		{
+			"id": "a_aa",
+			"type": "text",
+			"text": "**Auto-apply**\n`suite code`\nmodes: review each (default: you check the filled form and press Submit), batch, unattended (off by default). Your rules, protected companies, CV confidence minimum. Runs career-ops checks first: live link, duplicate, blacklist",
+			"x": 800,
+			"y": 1870,
+			"width": 290,
+			"height": 267,
+			"color": "5"
+		},
+		{
+			"id": "a_id",
+			"type": "text",
+			"text": "**Identity record**\n`vault, read by code only`\nname, contacts, standing answers, never-fill choices",
+			"x": 800,
+			"y": 2207,
+			"width": 290,
+			"height": 171,
+			"color": "1"
+		},
+		{
+			"id": "a_trial",
+			"type": "text",
+			"text": "**FormFilla, prepare-application**\n`trial: adopt or drop`\nfield matching and ATS detection to reuse",
+			"x": 800,
+			"y": 1653,
+			"width": 290,
+			"height": 147,
+			"color": "2"
+		},
+		{
+			"id": "a_out",
+			"type": "text",
+			"text": "**Letters and outreach**\n`career-ops`\noptional per application: cover letters, application emails, referral asks (cover, email, contacto)",
+			"x": 420,
+			"y": 2207,
+			"width": 290,
+			"height": 171,
+			"color": "4"
+		},
+		{
+			"id": "a_ats",
+			"type": "text",
+			"text": "**Application form**\n`outside service`\nGreenhouse, Lever, Ashby...; on a captcha or unknown question, pause and ask you",
+			"x": 1180,
+			"y": 1870,
+			"width": 290,
+			"height": 267
+		},
+		{
+			"id": "a_trk",
+			"type": "text",
+			"text": "**Tracker**\n`career-ops`\nstatus Applied (set-status); answers saved to the report",
+			"x": 1560,
+			"y": 1870,
+			"width": 290,
+			"height": 267,
+			"color": "4"
+		},
+		{
+			"id": "l4",
+			"type": "group",
+			"label": "4. Track replies: daily, started by the suite timer",
+			"x": 0,
+			"y": 2528,
+			"width": 2270,
+			"height": 468
+		},
+		{
+			"id": "t_mail",
+			"type": "text",
+			"text": "**Automation mailbox**\n`outside service`\n+jobs mail and your forwards",
+			"x": 40,
+			"y": 2568,
+			"width": 290,
+			"height": 171
+		},
+		{
+			"id": "t_is",
+			"type": "text",
+			"text": "**inbox-sync**\n`suite code`\nreader with no write tools, checker, actor; labels and undo. Upstream: C2",
+			"x": 420,
+			"y": 2568,
+			"width": 290,
+			"height": 171,
+			"color": "5"
+		},
+		{
+			"id": "t_rep",
+			"type": "text",
+			"text": "**Daily report, ntfy**\n`suite code`\nphone alert with counts only",
+			"x": 420,
+			"y": 2809,
+			"width": 290,
+			"height": 147,
+			"color": "5"
+		},
+		{
+			"id": "t_phone",
+			"type": "text",
+			"text": "**Your phone**\n`you`\nread the report; reply with Gmail labels",
+			"x": 800,
+			"y": 2809,
+			"width": 290,
+			"height": 147
+		},
+		{
+			"id": "t_rc",
+			"type": "text",
+			"text": "**reply-candidates.json**\n`vault, hidden folder`\nproposals from inbox-sync",
+			"x": 800,
+			"y": 2568,
+			"width": 290,
+			"height": 171,
+			"color": "6"
+		},
+		{
+			"id": "t_rw",
+			"type": "text",
+			"text": "**reply-watch, tracker**\n`career-ops`\nyou confirm each proposal; follow-up cadence",
+			"x": 1180,
+			"y": 2568,
+			"width": 290,
+			"height": 171,
+			"color": "4"
+		},
+		{
+			"id": "t_rend",
+			"type": "text",
+			"text": "**Bridge: render**\n`suite code`\nvault mode only",
+			"x": 1560,
+			"y": 2568,
+			"width": 290,
+			"height": 171,
+			"color": "5"
+		},
+		{
+			"id": "t_apps",
+			"type": "text",
+			"text": "**Applications**\n`vault note`\nrewritten from the tracker, never edited by hand",
+			"x": 1940,
+			"y": 2568,
+			"width": 290,
+			"height": 171,
+			"color": "6"
+		},
+		{
+			"id": "l5",
+			"type": "group",
+			"label": "5. Prepare for interviews",
+			"x": 0,
+			"y": 3106,
+			"width": 1510,
+			"height": 444
+		},
+		{
+			"id": "i_trk",
+			"type": "text",
+			"text": "**Tracker**\n`career-ops`\na process reaches interview",
+			"x": 40,
+			"y": 3146,
+			"width": 290,
+			"height": 147,
+			"color": "4"
+		},
+		{
+			"id": "i_prep",
+			"type": "text",
+			"text": "**Interview prep**\n`career-ops`\nbrief per company, plan, AI mock, story bank, debrief, invites",
+			"x": 420,
+			"y": 3146,
+			"width": 290,
+			"height": 147,
+			"color": "4"
+		},
+		{
+			"id": "i_sloth",
+			"type": "text",
+			"text": "**slothprep**\n`trial: adopt or drop`\ncoding drills and spaced review tied to the target job. Upstream: C8",
+			"x": 420,
+			"y": 3363,
+			"width": 290,
+			"height": 147,
+			"color": "2"
+		},
+		{
+			"id": "i_host",
+			"type": "text",
+			"text": "**Hosted practice**\n`outside service`\nhuman mocks: interviewing.io, Exponent; NeetCode, Grind 75",
+			"x": 40,
+			"y": 3363,
+			"width": 290,
+			"height": 147
+		},
+		{
+			"id": "i_rend",
+			"type": "text",
+			"text": "**Bridge: render**\n`suite code`\nvault mode only",
+			"x": 800,
+			"y": 3146,
+			"width": 290,
+			"height": 147,
+			"color": "5"
+		},
+		{
+			"id": "i_notes",
+			"type": "text",
+			"text": "**Interviews**\n`vault note`\nprep and debriefs as notes",
+			"x": 1180,
+			"y": 3146,
+			"width": 290,
+			"height": 147,
+			"color": "6"
+		},
+		{
+			"id": "l6",
+			"type": "group",
+			"label": "6. Review and learn: weekly",
+			"x": 0,
+			"y": 3660,
+			"width": 1130,
+			"height": 492
+		},
+		{
+			"id": "r_trk",
+			"type": "text",
+			"text": "**Tracker, status log**\n`career-ops`",
+			"x": 40,
+			"y": 3700,
+			"width": 290,
+			"height": 219,
+			"color": "4"
+		},
+		{
+			"id": "r_dec",
+			"type": "text",
+			"text": "**Learning from decisions**\n`suite for now, offered upstream`\ndecisions.py: from what you applied to, discarded and interviewed for, suggests weight and filter changes; never edits Scoring.md. Upstream: C13",
+			"x": 420,
+			"y": 3700,
+			"width": 290,
+			"height": 219,
+			"color": "5"
+		},
+		{
+			"id": "r_cal",
+			"type": "text",
+			"text": "**calibrate, retro, patterns**\n`career-ops`\nscore bands against outcomes",
+			"x": 420,
+			"y": 3989,
+			"width": 290,
+			"height": 123,
+			"color": "4"
+		},
+		{
+			"id": "r_week",
+			"type": "text",
+			"text": "**Weekly plan and review**\n`vault note`\ntemplate now; C7 plugin with calendar later; C10 broaden with adjacent roles (career-ops titles); C11 excitement",
+			"x": 800,
+			"y": 3700,
+			"width": 290,
+			"height": 219,
+			"color": "6"
+		},
+		{
+			"id": "l7",
+			"type": "group",
+			"label": "7. Where it lives, and the rules around it",
+			"x": 0,
+			"y": 4262,
+			"width": 2650,
+			"height": 588
+		},
+		{
+			"id": "w_suite",
+			"type": "text",
+			"text": "**job-hunting-suite repo**\n`suite code`\nown code: bridge, profile skills, scorer, company signals, auto-apply, inbox-sync, timers, docs, tests",
+			"x": 40,
+			"y": 4302,
+			"width": 290,
+			"height": 291,
+			"color": "5"
+		},
+		{
+			"id": "w_sub",
+			"type": "text",
+			"text": "**Submodules**\n`career-ops`\ncareer-ops at a pinned upstream version; adopted trials join later",
+			"x": 420,
+			"y": 4302,
+			"width": 290,
+			"height": 291,
+			"color": "4"
+		},
+		{
+			"id": "w_plug",
+			"type": "text",
+			"text": "**Plugins**\n`career-ops plugin`\ninstalled by career-ops' own plugin registry, not as submodules",
+			"x": 800,
+			"y": 4302,
+			"width": 290,
+			"height": 291,
+			"color": "3"
+		},
+		{
+			"id": "w_ci",
+			"type": "text",
+			"text": "**CI**\n`suite code`\ntries each submodule update offline: install, contract tests, end to end on a fake vault with simulated positions, personal-data check. A failure keeps the pin and opens an issue, then the suite is fixed to run on the newest version; new upstream features are adopted",
+			"x": 1180,
+			"y": 4302,
+			"width": 290,
+			"height": 291,
+			"color": "5"
+		},
+		{
+			"id": "w_priv",
+			"type": "text",
+			"text": "**Privacy rule**\n`private data, rule or decision`\nmodel providers see only what code builds for the task, at the privacy level the user chose; hide facts never leave the vault",
+			"x": 1560,
+			"y": 4302,
+			"width": 290,
+			"height": 291,
+			"color": "1"
+		},
+		{
+			"id": "w_fork",
+			"type": "text",
+			"text": "**Your GitHub forks**\n`outside service`\nonly to send PRs upstream (C1-C11)",
+			"x": 1940,
+			"y": 4302,
+			"width": 290,
+			"height": 291
+		},
+		{
+			"id": "w_friends",
+			"type": "text",
+			"text": "**Friends**\n`outside service`\nsetup guide, career-ops Cowork plugin, hosted tools (Welcome to the Jungle, CDDQ, O*NET)",
+			"x": 2320,
+			"y": 4302,
+			"width": 290,
+			"height": 291
+		},
+		{
+			"id": "w_use",
+			"type": "text",
+			"text": "**How you use it**\n`you`\nObsidian to read and edit the vault; any agent CLI (Claude Code, Codex, Gemini CLI) to run skills; the career-ops web UI or dashboard; your phone for alerts",
+			"x": 40,
+			"y": 4663,
+			"width": 670,
+			"height": 147
+		},
+		{
+			"id": "w_open",
+			"type": "text",
+			"text": "**Decided in review, 2026-11-22**\n`private data, rule or decision`\n1. The vault is optional. 2. Privacy levels chosen per user; the MVP follows the owner, later levels must stay possible. 3. Scorer, company signals and learning from decisions go upstream first; kept only if rejected for good reasons. 4. Alert emails: keep research-add for now",
+			"x": 800,
+			"y": 4663,
+			"width": 1050,
+			"height": 147,
+			"color": "1"
+		}
+	],
+	"edges": [
+		{
+			"id": "p_you--p_sk",
+			"fromNode": "p_you",
+			"fromSide": "right",
+			"toNode": "p_sk",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "answers"
+		},
+		{
+			"id": "p_sk--p_prof",
+			"fromNode": "p_sk",
+			"fromSide": "right",
+			"toNode": "p_prof",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "writes"
+		},
+		{
+			"id": "p_prof--p_met",
+			"fromNode": "p_prof",
+			"fromSide": "right",
+			"toNode": "p_met",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "p_met--p_exp",
+			"fromNode": "p_met",
+			"fromSide": "right",
+			"toNode": "p_exp",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "fresh facts"
+		},
+		{
+			"id": "p_exp--p_co",
+			"fromNode": "p_exp",
+			"fromSide": "right",
+			"toNode": "p_co",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "export"
+		},
+		{
+			"id": "f_boards--f_scan",
+			"fromNode": "f_boards",
+			"fromSide": "right",
+			"toNode": "f_scan",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "postings"
+		},
+		{
+			"id": "f_alerts--f_ingest",
+			"fromNode": "f_alerts",
+			"fromSide": "right",
+			"toNode": "f_ingest",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "emails"
+		},
+		{
+			"id": "f_ingest--f_scan",
+			"fromNode": "f_ingest",
+			"fromSide": "top",
+			"toNode": "f_scan",
+			"toSide": "bottom",
+			"toEnd": "arrow",
+			"label": "leads"
+		},
+		{
+			"id": "f_scan--f_eval",
+			"fromNode": "f_scan",
+			"fromSide": "right",
+			"toNode": "f_eval",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "f_eval--f_score",
+			"fromNode": "f_eval",
+			"fromSide": "right",
+			"toNode": "f_score",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "reports"
+		},
+		{
+			"id": "f_score--f_comp",
+			"fromNode": "f_score",
+			"fromSide": "right",
+			"toNode": "f_comp",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "f_comp--f_rend",
+			"fromNode": "f_comp",
+			"fromSide": "right",
+			"toNode": "f_rend",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "f_rend--f_notes",
+			"fromNode": "f_rend",
+			"fromSide": "right",
+			"toNode": "f_notes",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "a_you--a_cv",
+			"fromNode": "a_you",
+			"fromSide": "right",
+			"toNode": "a_cv",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "a_cv--a_aa",
+			"fromNode": "a_cv",
+			"fromSide": "right",
+			"toNode": "a_aa",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "CV PDF"
+		},
+		{
+			"id": "a_id--a_aa",
+			"fromNode": "a_id",
+			"fromSide": "top",
+			"toNode": "a_aa",
+			"toSide": "bottom",
+			"toEnd": "arrow",
+			"label": "code only"
+		},
+		{
+			"id": "a_trial--a_aa",
+			"fromNode": "a_trial",
+			"fromSide": "bottom",
+			"toNode": "a_aa",
+			"toSide": "top",
+			"toEnd": "arrow",
+			"label": "reused"
+		},
+		{
+			"id": "a_aa--a_ats",
+			"fromNode": "a_aa",
+			"fromSide": "right",
+			"toNode": "a_ats",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "fill, submit"
+		},
+		{
+			"id": "a_ats--a_trk",
+			"fromNode": "a_ats",
+			"fromSide": "right",
+			"toNode": "a_trk",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "after submit"
+		},
+		{
+			"id": "t_mail--t_is",
+			"fromNode": "t_mail",
+			"fromSide": "right",
+			"toNode": "t_is",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "read only"
+		},
+		{
+			"id": "t_is--t_rep",
+			"fromNode": "t_is",
+			"fromSide": "bottom",
+			"toNode": "t_rep",
+			"toSide": "top",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "t_rep--t_phone",
+			"fromNode": "t_rep",
+			"fromSide": "right",
+			"toNode": "t_phone",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "counts"
+		},
+		{
+			"id": "t_is--t_rc",
+			"fromNode": "t_is",
+			"fromSide": "right",
+			"toNode": "t_rc",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "proposals"
+		},
+		{
+			"id": "t_rc--t_rw",
+			"fromNode": "t_rc",
+			"fromSide": "right",
+			"toNode": "t_rw",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "t_rw--t_rend",
+			"fromNode": "t_rw",
+			"fromSide": "right",
+			"toNode": "t_rend",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "t_rend--t_apps",
+			"fromNode": "t_rend",
+			"fromSide": "right",
+			"toNode": "t_apps",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "i_trk--i_prep",
+			"fromNode": "i_trk",
+			"fromSide": "right",
+			"toNode": "i_prep",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "i_prep--i_sloth",
+			"fromNode": "i_prep",
+			"fromSide": "bottom",
+			"toNode": "i_sloth",
+			"toSide": "top",
+			"toEnd": "arrow",
+			"label": "session files"
+		},
+		{
+			"id": "i_prep--i_rend",
+			"fromNode": "i_prep",
+			"fromSide": "right",
+			"toNode": "i_rend",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "i_rend--i_notes",
+			"fromNode": "i_rend",
+			"fromSide": "right",
+			"toNode": "i_notes",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "r_trk--r_dec",
+			"fromNode": "r_trk",
+			"fromSide": "right",
+			"toNode": "r_dec",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "r_trk--r_cal",
+			"fromNode": "r_trk",
+			"fromSide": "right",
+			"toNode": "r_cal",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "r_dec--r_week",
+			"fromNode": "r_dec",
+			"fromSide": "right",
+			"toNode": "r_week",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "suggestions"
+		},
+		{
+			"id": "r_cal--r_week",
+			"fromNode": "r_cal",
+			"fromSide": "right",
+			"toNode": "r_week",
+			"toSide": "left",
+			"toEnd": "arrow"
+		}
+	]
+}

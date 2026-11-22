@@ -1,0 +1,54 @@
+name: update-career-ops
+# Weekly: if career-ops has a newer release, open a PR that moves the pin.
+# CI runs on that PR. A red PR is work to do: fix the suite, do not stay behind.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+      - name: Find the newest release
+        id: v
+        run: |
+          cd vendor/career-ops
+          git fetch --quiet --tags origin
+          latest="$(git tag --list 'career-ops-v*' --sort=-v:refname | head -1)"
+          current="$(git describe --tags --exact-match 2>/dev/null || echo none)"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+      - name: Open a PR moving the pin
+        if: steps.v.outputs.latest != steps.v.outputs.current
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LATEST: ${{ steps.v.outputs.latest }}
+          CURRENT: ${{ steps.v.outputs.current }}
+        run: |
+          branch="bump/$LATEST"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "PR branch $branch already exists"; exit 0
+          fi
+          git -C vendor/career-ops checkout --quiet "$LATEST"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add vendor/career-ops
+          git commit -m "chore(deps): career-ops $CURRENT to $LATEST"
+          git push origin "$branch"
+          gh pr create --title "career-ops $LATEST" --body "Moves the pin from \`$CURRENT\` to \`$LATEST\`.
+
+          Before merging: read the release notes for new features to adopt, and for suite code that upstream now covers.
+          https://github.com/career-ops-hq/career-ops/releases/tag/$LATEST"
+          # PRs opened with GITHUB_TOKEN do not trigger pull_request workflows; dispatch CI.
+          gh workflow run ci.yml --ref "$branch"

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Run a career-ops command from the pinned submodule, with the user's data root.
+# Usage: bin/career-ops <script.mjs> [args...]   e.g. bin/career-ops scan.mjs --help
+#        bin/career-ops npm <npm args...>        e.g. bin/career-ops npm run doctor
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+co="$here/vendor/career-ops"
+CAREER_OPS_ROOT="$("$here/bin/data-root")"
+export CAREER_OPS_ROOT
+[[ $# -gt 0 ]] || { echo "usage: bin/career-ops <script.mjs|npm> [args...]" >&2; exit 2; }
+cd "$co"
+if [[ "$1" == "npm" ]]; then shift; exec npm "$@"; fi
+exec node "$@"

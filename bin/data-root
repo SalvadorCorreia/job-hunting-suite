@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Print the career-ops data root (personal data; never inside this repo).
+# Order: $CAREER_OPS_ROOT, then data_root in the suite config,
+# then <vault>/.career-ops when a vault is configured (vault mode).
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+config="${JOB_HUNTING_SUITE_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/job-hunting-suite/config.yaml}"
+root="${CAREER_OPS_ROOT:-}"
+if [[ -z "$root" && -f "$config" ]]; then
+  root="$(sed -n 's/^data_root:[[:space:]]*//p' "$config")"
+  if [[ -z "$root" ]]; then
+    vault="$(sed -n 's/^vault_path:[[:space:]]*//p' "$config")"
+    [[ -n "$vault" ]] && root="$vault/.career-ops"
+  fi
+fi
+if [[ -z "$root" ]]; then
+  echo "No data root. Set data_root or vault_path in $config, or export CAREER_OPS_ROOT." >&2
+  exit 1
+fi
+root="${root/#\~/$HOME}"
+case "$(realpath -m "$root")/" in
+  "$(realpath "$here")/"*) echo "Data root $root is inside the suite repo; personal data must live outside it." >&2; exit 1 ;;
+esac
+mkdir -p "$root"
+echo "$root"

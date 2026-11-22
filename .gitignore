@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.local.*
+__pycache__/
+# personal data never lives here; these catch accidents
+data/
+reports/
+output/
+cv.md
