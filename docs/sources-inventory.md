@@ -40,6 +40,15 @@ entry, then open the issue and the PR in one sitting, after the owner's OK. Stil
 measure at build time: whether the feed marks paid ads (items carry a `PaidJob` class)
 and whether feed totals match the site (rule 3).
 
+### Status (2026-11-23)
+
+Provider, tests, `SUPPORTED_JOB_BOARDS.md` row and `portals.example.yml` lines are on
+branch `feature/jobindex-provider` of the fork (not pushed). Live check: 205 postings for
+`q=python`, the same as the site. Full upstream test suite green. Open question for the
+maintainer (rule 5): 117 of those 205 are postings Jobindex collects from elsewhere,
+some from other job boards. The source proposal issue asks whether the provider reads
+both kinds or only Jobindex's own ads. The PR waits for that answer.
+
 ## Step 3: wider research (not done yet)
 
 Public employment services (IEFP, EURES, France Travail, ...), national boards
