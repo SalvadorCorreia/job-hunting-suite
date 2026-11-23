@@ -48,8 +48,9 @@ branch `feature/jobindex-provider` of the fork (not pushed). Live check: 205 pos
 maintainer (rule 5): 117 of those 205 are postings Jobindex collects from elsewhere,
 some from other job boards. The maintainer closed techjobs.vn (#6471), a crawl of
 employer careers pages, under rule 5, so the provider now keeps only the ads placed on
-Jobindex (88 of 205) and counts the rest under `collected`. The source proposal asks
-whether that is acceptable. The PR waits for that answer.
+Jobindex (88 of 205) and counts the rest under `collected`. Source proposal
+[#7677](https://github.com/career-ops-hq/career-ops/issues/7677) (posted 2026-11-23)
+asks whether that is acceptable. The PR waits for that answer.
 
 ## Step 3: wider research (not done yet)
 
