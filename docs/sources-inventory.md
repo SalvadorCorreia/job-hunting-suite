@@ -75,6 +75,16 @@ Precedents that decide eligibility:
 | SwissDevJobs (CH), DEVITjobs UK, DEVITjobs NL | Board-wide RSS, same shape as GermanTechJobs (`{Role} @ {Company} [{salary}]`) | 362, 493 and 278 items, every one names its employer | Extend `providers/germantechjobs.mjs` (or one family provider) in a direct PR, citing #6346 |
 | ITJobs.pt (PT, IT) | Public RSS `https://feeds.itjobs.pt/feed/emprego?limit=1000`, no key | 714 items, equal to the site total; all name the employer; newest first; robots `Crawl-delay: 1`; operator Red Maze (site footer) | Source proposal and PR together. Applying needs a free ITJobs account (Computrabajo precedent). Terms forbid mass or automated applications, which a provider does not do |
 
+**Built 2026-11-23, not pushed** (fork branches, rebased on career-ops `main`, full
+`node test-all.mjs` green):
+- `feature/devitjobs-family`: the germantechjobs provider reads SwissDevJobs, DEVITjobs UK
+  and DEVITjobs NL through `feed_url`. Output on GermanTechJobs is unchanged (diffed on the
+  live feed). DEVITjobs US left out: its 13 MB feed is above career-ops' 10 MB response cap.
+  Route: direct PR, citing #6346.
+- `feature/itjobs-provider`: `providers/itjobs.mjs`, 714 of 714 rows live; maps Empresa,
+  Localidade, Modelo de trabalho and Tipo. Route: source proposal, then the PR, whose
+  `SOURCE_INDEXING_LOG.md` entry still has an `ISSUE_NUMBER` placeholder.
+
 ### B. Promising, one more check before building
 
 | Source | What is known | Open point |
