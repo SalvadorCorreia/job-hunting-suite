@@ -52,7 +52,59 @@ Jobindex (88 of 205) and counts the rest under `collected`. Source proposal
 [#7677](https://github.com/career-ops-hq/career-ops/issues/7677) (posted 2026-11-23)
 asks whether that is acceptable. The PR waits for that answer.
 
-## Step 3: wider research (not done yet)
+## Step 3: wider research (2026-11-23)
 
-Public employment services (IEFP, EURES, France Travail, ...), national boards
-(Net-Empregos, ...) and tech boards in the owner's target countries.
+Checked against career-ops `main`, its issues and PRs, `SUPPORTED_JOB_BOARDS.md` (including
+"Evaluated, not supported") and `templates/portals.example.yml`. None of the sources below
+is in career-ops or proposed there. Only public pages and feeds were read; nothing behind a
+login or a bot check. Re-check all of it before building (roadmap rule 7).
+
+Precedents that decide eligibility:
+- **Free account to apply is fine.** Computrabajo and Magneto365 are listed although
+  candidates register (free) to apply; rule 1 is about paying.
+- **Collected postings are not.** techjobs.vn (#6471) was closed under rule 5: a crawl of
+  other sites' postings. Boards that mix their own ads with collected ones need an
+  own-ads-only provider (as done for Jobindex, #7677).
+- **The devitjobs family went in as a direct PR** (GermanTechJobs, #6346), operator left
+  for the maintainer to fill in.
+
+### A. Ready to build
+
+| Source | Access | Measured | Route |
+|---|---|---|---|
+| SwissDevJobs (CH), DEVITjobs UK, DEVITjobs NL | Board-wide RSS, same shape as GermanTechJobs (`{Role} @ {Company} [{salary}]`) | 362, 493 and 278 items, every one names its employer | Extend `providers/germantechjobs.mjs` (or one family provider) in a direct PR, citing #6346 |
+| ITJobs.pt (PT, IT) | Public RSS `https://feeds.itjobs.pt/feed/emprego?limit=1000`, no key | 714 items, equal to the site total; all name the employer; newest first; robots `Crawl-delay: 1`; operator Red Maze (site footer) | Source proposal and PR together. Applying needs a free ITJobs account (Computrabajo precedent). Terms forbid mass or automated applications, which a provider does not do |
+
+### B. Promising, one more check before building
+
+| Source | What is known | Open point |
+|---|---|---|
+| Net-Empregos (PT, all sectors) | 55,933 offers. Server-rendered search `/pesquisa-empregos.asp?chaves=&categoria=&cidade=&page=N`, 18 per page; for `python` the walk returned 355, the total shown. Featured ads marked (`job-item-destaque`). 1 of 1,000 feed items "Confidencial". robots allows everything | RSS (`/rss.asp`) has only the newest 1,000 (about 4 hours), so the provider must read search pages with a page cap. Applying needs a free account. Operator name not yet read |
+| Expresso Emprego (PT) | 1,931 offers, `/ofertas-emprego?page=N`, 15 per page; employer on every card; run by Impresa | Featured placement and how applying works not checked; about 470 offers are abroad |
+| Teamlyzer (PT, IT) | 1,120 jobs, `/companies/jobs?page=N`; "Concorrer" redirects to the employer's own careers site or ATS (8 of 10), or LinkedIn (2) | Whether employers post there or Teamlyzer collects the postings (rule 5) is not visible from public pages: ask the operator or the maintainer |
+| Tecnoempleo (ES, IT) | 1,789 offers, server-rendered, `?pagina=N`; robots `Crawl-delay: 5` | Employer attribution, featured ads and applying not checked |
+
+### C. Not eligible, or blocked
+
+| Source | Why |
+|---|---|
+| IEFP (PT public employment service) | No offer names its employer, in the list or on the offer page (rule 1). Readable and free to apply otherwise |
+| SAPO Emprego (PT) | Only the first page is server-rendered; further pages come from a JSON search behind an hCaptcha gate the site can switch on (rule 6). Not pursued |
+| EURES (EU portal) | Public search API works, but it republishes the national employment services' vacancies (rule 5), and Portuguese items carry no employer |
+| WeAreDevelopers (EU) | 281,921 jobs, mostly imported from other boards (`/jobs/ext/`); no filter for its own ads found |
+| Europe Remotely, EU Remote Jobs | 403 and 520 on 2026-11-23 |
+| Le Forem, ITJobs API, Adzuna | Need a key (ITJobs is covered by its keyless RSS above) |
+| freehire | Its operator's own plugin is in review (#5286) |
+
+### D. Not checked enough yet
+
+Relocate.me, EuroTechJobs (one of the EuroJobSites network), karriere.at, JustRemote,
+jobs.ch (bot check seen), Duunitori (403), NAV arbeidsplassen (public feed with a published
+token), Jobnet.dk, BEP (Portuguese public sector, ASP.NET postbacks), EU Careers.
+
+**Remote work in Europe.** career-ops already reads the main remote boards (Remote OK,
+Remotive, We Work Remotely, Working Nomads, Himalayas, Jobicy, NoDesk, Jobspresso,
+4dayweek, Remote.com, Arbeitnow, Welcome to the Jungle, Landing.jobs). The Europe-only
+remote boards checked here were blocked or aggregated. "Remote, but only from Europe" is
+more a filtering question (what a posting says about where you may work from) than a
+missing source; worth a separate look at career-ops' `country_eligibility_filter`.
