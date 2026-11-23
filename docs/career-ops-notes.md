@@ -141,6 +141,9 @@ complete.
 
 ## 5. What changes our plan (flagged for the owner)
 
+Everything here reflects upstream on 2026-11-22. Re-check it before building any item
+and again before opening its PR (roadmap rule 7).
+
 1. **C6 is half done upstream. PR #5714 merged on 2026-11-20, after our pin.** It adds
    `pii-workspace.mjs scrub|restore|status`: it replaces the values listed in
    `config/privacy.yml` with stable tokens in `cv.md`, `config/profile.yml` and
@@ -155,8 +158,9 @@ complete.
      after the last model step. What upstream lacks and we may still contribute:
      same-length placeholders (so page fill does not change), a token map outside any
      model's reach, and per-CLI read blocks.
-   - **C6 changes** from "review and help with #5714" to "adopt it once released
-     (v1.41+), then offer the gaps above". It is not in any release yet.
+   - **C6 changes** (owner, 2026-11-23): we expected #5714 to land, so we no longer
+     help with it. Next we study its implementation once released (v1.41+) and offer
+     only what complements it: the gaps above.
 2. **C2 has a better target than `reply-candidates.json`.** `data/reply-proposals/*.json`
    (#3333, still open; v1 draft in `docs/REPLY_PROPOSALS.md`) is a drop directory for
    status proposals with quoted evidence, accepted by the user in `reply-watch.mjs`,
@@ -167,8 +171,10 @@ complete.
    `message_id` is the Gmail message id, `tracker_path` must equal the active tracker.
    Feature PRs to the bundled `gmail` plugin are refused, so an upstream home would be a
    successor plugin `career-ops-plugin-gmail` with `supersedesBundled: true`, or the
-   suite simply writes the drop files. **Proposed:** retarget row 20 and C2 at
-   `reply-proposals/`, keep `reply-candidates.json` for mail inbox-sync cannot classify.
+   suite simply writes the drop files. **Agreed (2026-11-23):** retarget row 20 and C2
+   at `reply-proposals/`, keep `reply-candidates.json` for mail inbox-sync cannot
+   classify. The format is a moving target: re-read `docs/REPLY_PROPOSALS.md` and #3333
+   before building.
 3. **C3 has a natural home.** `data/career-profile.yml` already has
    `review_status: needs_review | verified` per fact, with source quotes, and
    `modes/master-profile.md` builds CVs from selected fact ids. Our `verified` maps
@@ -186,7 +192,8 @@ complete.
    issue, and may be routed to a plugin. Each source must pass the six-rule Source
    Indexing Policy; `docs/SOURCE_INDEXING_LOG.md` shows how.
 7. **Row 12 / 19 (render to the vault):** `career-ops-plugin-obsidian` already mirrors
-   the tracker into a vault. Trial it before writing our own render.
+   the tracker into a vault. Trial it before writing our own render. Lesson: before
+   designing any suite piece, search the plugin list for existing work first.
 8. **Scoring (C5):** career-ops scores 1-5 holistically, with "no arithmetic formula"
    (`_shared.md`), and the scoring system is maintainer-only. The RFC route is right;
    expect it to land as an option or plugin, not a replacement. RFC #1356 returns 404
