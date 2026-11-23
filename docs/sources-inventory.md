@@ -90,10 +90,10 @@ Precedents that decide eligibility:
 |---|---|
 | IEFP (PT public employment service) | No offer names its employer, in the list or on the offer page (rule 1). Readable and free to apply otherwise |
 | SAPO Emprego (PT) | Only the first page is server-rendered; further pages come from a JSON search behind an hCaptcha gate the site can switch on (rule 6). Not pursued |
-| EURES (EU portal) | Public search API works, but it republishes the national employment services' vacancies (rule 5), and Portuguese items carry no employer |
+| EURES (EU portal) | Public search API works, but it republishes the national employment services' vacancies (rule 5); the Portuguese item sampled named no employer |
 | WeAreDevelopers (EU) | 281,921 jobs, mostly imported from other boards (`/jobs/ext/`); no filter for its own ads found |
 | Europe Remotely, EU Remote Jobs | 403 and 520 on 2026-11-23 |
-| Le Forem, ITJobs API, Adzuna | Need a key (ITJobs is covered by its keyless RSS above) |
+| Le Forem, ITJobs API, Adzuna | Adzuna and the ITJobs API need a key (ITJobs is covered by its keyless RSS above); Le Forem's anonymous quota ran out on 2026-11-23, so it is unreliable without one |
 | freehire | Its operator's own plugin is in review (#5286) |
 
 ### D. Not checked enough yet
