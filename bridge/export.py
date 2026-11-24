@@ -23,8 +23,9 @@ from . import policy, privacy, render
 from .vault import load_vault
 
 SUITE = Path(__file__).resolve().parent.parent
-OUTPUTS = ("cv.md", "config/profile.yml", "modes/_profile.md")
-DEFAULTS = {"stars_over": 0, "show_grades": True, "cv_max_pages": "", "cv_output_format": "html",
+CV_TEMPLATE = "data/templates/cv-template.suite.html"
+OUTPUTS = ("cv.md", "config/profile.yml", "modes/_profile.md", CV_TEMPLATE)
+DEFAULTS = {"stars_over": 0, "show_grades": True, "cv_max_pages": "", "cv_output_format": "html", "cv_template": "suite",
             "spend_tier": "standard", "output_language": "en", "privacy_level": "open"}
 
 
@@ -102,6 +103,9 @@ def build(vault, settings, consent):
         "cv.md": render.render_cv(profile, exported, text, settings, level),
         "config/profile.yml": render.render_profile_yml(profile, prefs, exported, settings, level),
         "modes/_profile.md": render.render_profile_md(profile, prefs, text),
+        CV_TEMPLATE: render.render_cv_template(
+            (SUITE / "vendor/career-ops/templates/cv-template.html").read_text(encoding="utf-8"),
+            (SUITE / "templates/cv-links.css").read_text(encoding="utf-8")),
     }
     policy.assert_no_leak(outputs, decision.names_withheld)
     return outputs, decision, text

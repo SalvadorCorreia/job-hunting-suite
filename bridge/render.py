@@ -316,7 +316,8 @@ def render_profile_yml(profile, prefs, notes, settings, privacy):
         "language": {"output": settings["output_language"]},
         "spend_tier": settings["spend_tier"],
         "cv": {"output_format": settings["cv_output_format"],
-               "max_pages": settings["cv_max_pages"]},
+               "max_pages": settings["cv_max_pages"],
+               "template": settings["cv_template"]},
     }
     body = yaml_dump(prune(data))
     return f"# {MARKER}\n# Format: career-ops config/profile.example.yml\n{body}\n"
@@ -371,3 +372,13 @@ def render_profile_md(profile, prefs, text):
         if policy:
             lines += ["## Your Location Policy", ""] + [f"- {x}" for x in policy] + [""]
     return "\n".join(lines).rstrip() + "\n"
+
+
+def render_cv_template(base_html, css):
+    """career-ops' base HTML CV template plus the suite's CSS, marked as bridge output.
+    Built from the pinned base on every export, so upstream template fixes carry over."""
+    head, sep, rest = base_html.partition("</style>")
+    if not sep:
+        raise ValueError("base CV template has no </style>")
+    doctype, nl, body = head.partition("\n")
+    return f"{doctype}{nl}<!-- {MARKER} -->\n{body}\n{css}{sep}{rest}"

@@ -1,0 +1,24 @@
+  /* job-hunting-suite: links look like links, and a project link shows where it
+     goes, so a reader of the PDF (or a printout) sees each link without hovering. */
+  .contact-row a {
+    color: var(--accent-color);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  /* The "|" separator is generated inside the link; inline-block keeps the
+     link's underline off it. */
+  .contact-row a::after {
+    display: inline-block;
+    text-decoration: none;
+  }
+  /* Project names keep the title colour; the address after them is the link. */
+  .project-title a::after {
+    content: attr(href);
+    display: inline-block;
+    margin-inline-start: 8px;
+    font-size: 9.5px;
+    font-weight: 400;
+    color: var(--accent-color);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }

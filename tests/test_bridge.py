@@ -111,6 +111,16 @@ class BridgeTest(unittest.TestCase):
         fields.update(role="author", merged_prs=None)
         self.assertEqual(render.project_metrics(note, {"stars_over": 20}), ["84,000+ GitHub stars"])
 
+    def test_cv_template_built_from_base(self):
+        out = render.render_cv_template("<!DOCTYPE html>\n<html><style>\n  a {}\n</style></html>", "  .x {}\n")
+        self.assertTrue(out.startswith("<!DOCTYPE html>\n<!-- " + render.MARKER))
+        self.assertIn("  a {}\n\n  .x {}\n</style>", out)
+        with self.assertRaises(ValueError):
+            render.render_cv_template("<html></html>", "")
+        outputs = self.build()[0]
+        self.assertIn("attr(href)", outputs["data/templates/cv-template.suite.html"])
+        self.assertIn("template: \"suite\"", outputs["config/profile.yml"])
+
     def test_grades_setting(self):
         self.assertIn("Grade: 15/20", self.build()[0]["cv.md"])
         self.assertNotIn("15/20", self.build(show_grades=False)[0]["cv.md"])
