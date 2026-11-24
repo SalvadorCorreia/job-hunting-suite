@@ -122,12 +122,19 @@ def number(value):
 
 
 def project_metrics(note, settings):
+    """Metric phrases for a project. A contributor's stars belong to the repository,
+    so they are worded that way and the user's own number is their merged PRs."""
     out = []
     downloads, stars = number(note.get("downloads")), number(note.get("stars"))
+    prs = number(note.get("merged_prs"))
+    contributor = str(note.get("role") or "").strip().lower() == "contributor"
+    if prs > 0:
+        out.append(f"{round_down(prs)} merged pull request{'' if prs == 1 else 's'}")
     if downloads > 0:
         out.append(f"{round_down(downloads)} downloads")
     if stars > settings["stars_over"]:
-        out.append(f"{round_down(stars)} GitHub stars")
+        out.append(f"repository has {round_down(stars)} GitHub stars" if contributor
+                   else f"{round_down(stars)} GitHub stars")
     return out
 
 

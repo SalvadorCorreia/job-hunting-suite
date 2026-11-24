@@ -102,6 +102,15 @@ class BridgeTest(unittest.TestCase):
         self.assertIn("1,200+ downloads, 50+ GitHub stars", cv)
         self.assertNotIn("5 GitHub stars", cv)
 
+    def test_contributor_stars_belong_to_repo(self):
+        note = type("N", (), {})()
+        fields = {"role": "contributor", "stars": 84558, "merged_prs": 1}
+        note.get = fields.get
+        self.assertEqual(render.project_metrics(note, {"stars_over": 20}),
+                         ["1 merged pull request", "repository has 84,000+ GitHub stars"])
+        fields.update(role="author", merged_prs=None)
+        self.assertEqual(render.project_metrics(note, {"stars_over": 20}), ["84,000+ GitHub stars"])
+
     def test_grades_setting(self):
         self.assertIn("Grade: 15/20", self.build()[0]["cv.md"])
         self.assertNotIn("15/20", self.build(show_grades=False)[0]["cv.md"])
