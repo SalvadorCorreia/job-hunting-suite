@@ -14,7 +14,8 @@ PROVIDERS = {
     "remoteok": {"name": "RemoteOK", "provider": "remoteok"},
     "jobicy": {"name": "Jobicy", "provider": "jobicy"},
     "arbeitnow": {"name": "Arbeitnow", "provider": "arbeitnow"},
-    "himalayas": {"name": "Himalayas", "provider": "himalayas"},
+    # The newest-first feed: walk to the provider cap, as the old scanner searches the whole board.
+    "himalayas": {"name": "Himalayas", "provider": "himalayas", "max_pages": 50},
     "thehub": {"name": "The Hub", "provider": "thehub"},
 }
 # Why a source has no career-ops counterpart in this run.
@@ -47,7 +48,9 @@ def build(sources, terms, exclude):
             left_out[source] = NO_PROVIDER.get(source, "no career-ops provider known to the shadow run")
             continue
         boards += 1
-        lines += [f"  - name: {q(entry['name'])}", f"    provider: {entry['provider']}", "    enabled: true"]
+        lines += [f"  - name: {q(entry['name'])}", f"    provider: {entry['provider']}"]
+        lines += [f"    max_pages: {entry['max_pages']}"] if entry.get("max_pages") else []
+        lines += ["    enabled: true"]
     if not boards:
         lines[-1] = "job_boards: []"
     return "\n".join(lines) + "\n", left_out

@@ -83,6 +83,8 @@ class PortalsTest(unittest.TestCase):
         text, left = portals.build(["landingjobs", "itjobs", "mystery", "thehub"], ["security", 'a "q"'], ["senior"])
         self.assertIn('  - name: "Landing.jobs"\n    provider: landingjobs\n    enabled: true', text)
         self.assertIn("provider: thehub", text)
+        text2, _ = portals.build(["himalayas"], [], [])
+        self.assertIn("    provider: himalayas\n    max_pages: 50\n    enabled: true", text2)
         self.assertIn('    - "a \\"q\\""', text)
         self.assertIn('    - "senior"', text)
         self.assertEqual(set(left), {"itjobs", "mystery"})
@@ -97,17 +99,17 @@ class PortalsTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node") and (SUITE / "vendor/career-ops/node_modules").exists(), "career-ops not installed")
     def test_career_ops_parses_it(self):
         """career-ops' own YAML reader accepts the file and sees the boards."""
-        text, _ = portals.build(["landingjobs", "remotive"], ["security"], ["senior"])
+        text, _ = portals.build(["landingjobs", "remotive", "himalayas"], ["security"], ["senior"])
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "portals.yml"
             path.write_text(text, encoding="utf-8")
             script = ("import { readFileSync } from 'node:fs'; import { loadYaml } from './lib/yaml-document.mjs';"
                       "const d = loadYaml(readFileSync(process.argv[1], 'utf8'));"
-                      "console.log(JSON.stringify({ boards: d.job_boards.map(b => b.provider), pos: d.title_filter.positive }));")
+                      "console.log(JSON.stringify({ boards: d.job_boards.map(b => b.provider), pos: d.title_filter.positive, pages: d.job_boards[2].max_pages }));")
             res = subprocess.run(["node", "--input-type=module", "-e", script, str(path)],
                                  cwd=SUITE / "vendor/career-ops", capture_output=True, text=True, timeout=60)
         self.assertEqual(res.returncode, 0, res.stderr)
-        self.assertEqual(json.loads(res.stdout), {"boards": ["landingjobs", "remotive"], "pos": ["security"]})
+        self.assertEqual(json.loads(res.stdout), {"boards": ["landingjobs", "remotive", "himalayas"], "pos": ["security"], "pages": 50})
 
 
 class OldSideTest(unittest.TestCase):
