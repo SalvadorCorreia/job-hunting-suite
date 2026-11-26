@@ -11,6 +11,18 @@ from pathlib import Path
 IGNORED_DIRS = {".obsidian", "Templates", ".trash"}
 CV_TYPES = ("experience", "education", "project", "skill", "achievement")
 
+# CV text per note type (job-hunter docs/schema.md, "CV text and agent notes are kept
+# apart"): only these sections may reach a CV. Every other section is agent notes.
+CV_SECTIONS = {
+    "experience": ("Highlights", "Description"),
+    "project": ("Highlights", "Description"),
+    "education": ("Highlights",),
+    "achievement": ("Description",),
+    "skill": (),
+    "profile": ("Summary",),
+}
+AGENT_SECTION = "Agent notes"
+
 
 @dataclass
 class Note:
@@ -19,6 +31,7 @@ class Note:
     meta: dict
     body: str
     sections: dict = field(default_factory=dict)
+    raw: str = ""
 
     @property
     def type(self):
@@ -37,12 +50,63 @@ class Note:
         value = self.meta.get(key, default)
         return default if value in (None, "null", "~", []) else value
 
+    def agent_sections(self):
+        """Names of the sections that are agent notes: all but the type's CV text,
+        `## Agent notes` first."""
+        cv = CV_SECTIONS.get(self.type, ())
+        names = [n for n in self.sections if n not in cv]
+        return sorted(names, key=lambda n: n != AGENT_SECTION)
+
+    def items(self, section):
+        """The section's items with where they start in the file: a bullet with its
+        continuation lines, or a paragraph. [(line number, first line, joined text)]."""
+        out, current, inside = [], None, False
+        lines = self.raw.splitlines()
+        body_start = _body_start(lines)
+        for no, line in enumerate(lines[body_start:], start=body_start + 1):
+            heading = re.match(r"^##\s+(.+?)\s*$", line)
+            if heading:
+                inside = heading.group(1) == section
+                current = None
+                continue
+            if not inside or line.lstrip().startswith("<!--"):
+                continue
+            stripped = line.strip()
+            bullet = re.match(r"^\s*[-*]\s+(.*)$", line)
+            if not stripped or re.match(r"^\s*[-*]\s*$", line):
+                current = None
+            elif bullet or current is None:
+                current = [no, stripped, bullet.group(1).strip() if bullet else stripped]
+                out.append(current)
+            else:
+                current[2] += " " + stripped
+        return [tuple(item) for item in out]
+
+    def field_line(self, *keys):
+        """(line number, line) of the first frontmatter key present, else the `type:` line."""
+        lines = self.raw.splitlines()
+        end = _body_start(lines)
+        for key in keys + ("type",):
+            for no, line in enumerate(lines[:end], start=1):
+                if re.match(rf"^{key}:\s*\S", line):
+                    return no, line.strip()
+        return 1, (lines[0].strip() if lines else "")
+
     def names(self):
         """Every name the note is known by: its title and its `name` field."""
         out = {self.title}
         if isinstance(self.meta.get("name"), str) and self.meta["name"].strip():
             out.add(self.meta["name"].strip())
         return out
+
+
+def _body_start(lines):
+    """Index of the first body line (after the closing `---` of the frontmatter)."""
+    if lines and lines[0].startswith("---"):
+        for i, line in enumerate(lines[1:], start=1):
+            if line.startswith("---"):
+                return i + 1
+    return 0
 
 
 def clean(value):
@@ -121,7 +185,8 @@ def load_vault(vault):
         parts = path.relative_to(vault).parts
         if IGNORED_DIRS.intersection(parts) or any(p.startswith(".") for p in parts[:-1]):
             continue
-        meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
+        raw = path.read_text(encoding="utf-8")
+        meta, body = parse_frontmatter(raw)
         if meta.get("type"):
-            notes.append(Note(path, path.stem, meta, body, parse_sections(body)))
+            notes.append(Note(path, path.stem, meta, body, parse_sections(body), raw))
     return notes

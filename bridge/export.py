@@ -1,11 +1,18 @@
 """Export the vault profile into the career-ops data root.
 
-Writes cv.md, config/profile.yml and modes/_profile.md. Run through bin/bridge-export.
+Writes cv.md, config/profile.yml, modes/_profile.md, modes/_brief.md,
+article-digest.md, data/career-profile.yml and config/cv-facts.json.
+Run through bin/bridge-export.
 
-  bin/bridge-export --plan            show what would be exported and withheld; write nothing
-  bin/bridge-export                   export
-  bin/bridge-export --approve TITLE   save the owner's OK for a `cv_visibility: ask` note
-  bin/bridge-export --revoke TITLE    take an OK back
+  bin/bridge-export --plan             show what would be exported and withheld; write nothing
+  bin/bridge-export                    export (refreshing project metrics older than
+                                       bridge_metrics_max_age_days first, when job_hunter_dir is set)
+  bin/bridge-export --refresh-metrics  refresh every project's metrics first: do this right before sending
+  bin/bridge-export --no-metrics       export without refreshing any metrics
+  bin/bridge-export --check            compare the files in the data root with the vault; exit 1 when
+                                       an exported fact is missing or a withheld fact is present
+  bin/bridge-export --approve TITLE    save the owner's OK for a `cv_visibility: ask` note
+  bin/bridge-export --revoke TITLE     take an OK back
 
 The consent file and an export manifest live in <vault>/.job-hunting-suite/, outside
 the career-ops data root, so no career-ops agent reads the names of withheld notes.
@@ -19,14 +26,16 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import policy, privacy, render
+from . import career_files, policy, privacy, render
 from .vault import load_vault
 
 SUITE = Path(__file__).resolve().parent.parent
 CV_TEMPLATE = "data/templates/cv-template.suite.html"
-OUTPUTS = ("cv.md", "config/profile.yml", "modes/_profile.md", CV_TEMPLATE)
+OUTPUTS = ("cv.md", "config/profile.yml", "modes/_profile.md", "modes/_brief.md", "article-digest.md",
+           "data/career-profile.yml", "config/cv-facts.json", CV_TEMPLATE)
 DEFAULTS = {"stars_over": 0, "show_grades": True, "cv_max_pages": "", "cv_output_format": "html", "cv_template": "suite",
-            "spend_tier": "standard", "output_language": "en", "privacy_level": "open"}
+            "spend_tier": "standard", "output_language": "en", "privacy_level": "open",
+            "forbid_hidden_names": False, "metrics_max_age_days": 7}
 
 
 def config_path():
@@ -90,6 +99,21 @@ def resolve_data_root(arg):
     return Path(res.stdout.strip())
 
 
+def leak_view(files):
+    """The text the leak check reads. Only `forbidden_phrases` in cv-facts.json may
+    name hidden notes (opt-in, `bridge_forbid_hidden_names`): it is what blocks them."""
+    view = dict(files)
+    raw = view.get("config/cv-facts.json")
+    if raw is not None:
+        try:
+            data = json.loads(raw)
+            data.pop("forbidden_phrases", None)
+            view["config/cv-facts.json"] = json.dumps(data, ensure_ascii=False)
+        except (ValueError, AttributeError):
+            pass
+    return view
+
+
 def build(vault, settings, consent):
     """Return (outputs {relpath: text}, decision, text cleaner). Raises LeakError."""
     notes = load_vault(vault)
@@ -103,11 +127,15 @@ def build(vault, settings, consent):
         "cv.md": render.render_cv(profile, exported, text, settings, level),
         "config/profile.yml": render.render_profile_yml(profile, prefs, exported, settings, level),
         "modes/_profile.md": render.render_profile_md(profile, prefs, text),
+        "modes/_brief.md": career_files.render_brief(profile, prefs, exported, text, settings),
+        "article-digest.md": career_files.render_article_digest(exported, text, settings),
+        "data/career-profile.yml": career_files.render_career_profile(profile, exported, text, vault),
+        "config/cv-facts.json": career_files.render_cv_facts(exported, decision, settings),
         CV_TEMPLATE: render.render_cv_template(
             (SUITE / "vendor/career-ops/templates/cv-template.html").read_text(encoding="utf-8"),
             (SUITE / "templates/cv-links.css").read_text(encoding="utf-8")),
     }
-    policy.assert_no_leak(outputs, decision.names_withheld)
+    policy.assert_no_leak(leak_view(outputs), decision.names_withheld)
     return outputs, decision, text
 
 
@@ -133,6 +161,46 @@ def write(root, outputs, backup):
         tmp = path.with_name(path.name + ".tmp")
         tmp.write_text(content, encoding="utf-8")
         tmp.replace(path)
+
+
+def refresh_metrics(config, vault, max_age, run=subprocess.run):
+    """Run job-hunter's update-metrics.py on the vault. `max_age` None refreshes every
+    project; otherwise only those whose `metrics_updated` is older. Returns False when
+    job-hunter is not configured (nothing refreshed)."""
+    jh = config.get("job_hunter_dir")
+    if not jh:
+        return False
+    cmd = [sys.executable, str(Path(jh).expanduser() / "scripts" / "update-metrics.py"), "--vault", str(vault)]
+    if max_age is not None:
+        cmd += ["--max-age", str(max_age)]
+    res = run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        raise SystemExit(f"Metrics refresh failed: {(res.stderr or res.stdout).strip()}")
+    if res.stdout.strip():
+        print(res.stdout.rstrip())
+    return True
+
+
+def check(root, outputs, decision):
+    """The row 4 diff check. Compares the files in the data root with what the vault
+    gives now. Returns (missing {file: [lines]}, leaks {file: [names]})."""
+    missing, actual = {}, {}
+    for rel, expected in outputs.items():
+        path = root / rel
+        if not path.exists():
+            missing[rel] = ["(file missing)"]
+            continue
+        actual[rel] = path.read_text(encoding="utf-8")
+        have = set(actual[rel].splitlines())
+        lost = [line for line in expected.splitlines() if line.strip() and line not in have]
+        if lost:
+            missing[rel] = lost
+    leaks = {}
+    try:
+        policy.assert_no_leak(leak_view(actual), decision.names_withheld)
+    except policy.LeakError as err:
+        leaks = err.leaks
+    return missing, leaks
 
 
 def report(decision, text, out=sys.stdout):
@@ -161,6 +229,10 @@ def main(argv=None):
     ap.add_argument("--approve", action="append", default=[], metavar="TITLE")
     ap.add_argument("--revoke", action="append", default=[], metavar="TITLE")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--check", action="store_true", help="compare the data root with the vault, write nothing")
+    metrics = ap.add_mutually_exclusive_group()
+    metrics.add_argument("--refresh-metrics", action="store_true", help="refresh every project's metrics first")
+    metrics.add_argument("--no-metrics", action="store_true", help="do not refresh metrics")
     args = ap.parse_args(argv)
 
     config = read_config(config_path())
@@ -185,6 +257,12 @@ def main(argv=None):
         policy.save_consent(consent_file, consent)
         print(f"Consent saved: {len(set(consent['ask_approved']))} ask note(s) approved.")
 
+    writes = not (args.plan or args.check)
+    if writes and not args.no_metrics:
+        max_age = None if args.refresh_metrics else settings["metrics_max_age_days"]
+        if not refresh_metrics(config, vault, max_age) and args.refresh_metrics:
+            raise SystemExit("--refresh-metrics needs job_hunter_dir in the suite config.")
+
     try:
         outputs, decision, text = build(vault, settings, consent)
     except policy.LeakError as err:
@@ -193,6 +271,21 @@ def main(argv=None):
     root = resolve_data_root(args.data_root)
     if args.plan:
         print(f"Plan only. Would write to {root}: " + ", ".join(outputs))
+        return 0
+    if args.check:
+        missing, leaks = check(root, outputs, decision)
+        for rel, names in sorted(leaks.items()):
+            print(f"WITHHELD FACT PRESENT in {rel}: {len(names)} withheld name(s)")
+        for rel, lines in sorted(missing.items()):
+            print(f"Missing from {rel} ({len(lines)} line(s)):")
+            for line in lines[:10]:
+                print(f"  {line[:120]}")
+            if len(lines) > 10:
+                print(f"  ... and {len(lines) - 10} more")
+        if missing or leaks:
+            print("Check failed. Run bin/bridge-export to bring the data root up to date with the vault.")
+            return 1
+        print(f"Check passed: {root} holds every exported fact and no withheld one.")
         return 0
     backup = check_writable(root, outputs, args.force)
     write(root, outputs, backup)

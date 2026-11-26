@@ -30,6 +30,7 @@ class Text:
         self.withheld = withheld_names
         self.privacy = privacy
         self.dropped = {}  # note title -> sentences dropped
+        self._seen = set()  # (title, sentence): one sentence read for several files counts once
 
     def clean(self, text, owner):
         text = re.sub(r"<!--.*?-->", "", text or "", flags=re.S)
@@ -38,14 +39,14 @@ class Text:
             bullet = re.match(r"^(\s*[-*]\s+)(.*)$", line)
             if bullet:
                 if mentions(bullet.group(2), self.withheld):
-                    self._drop(owner)
+                    self._drop(owner, bullet.group(2))
                     continue
                 out.append(bullet.group(1) + bullet.group(2))
                 continue
             kept = []
             for sentence in re.split(r"(?<=[.!?])\s+", line):
                 if mentions(sentence, self.withheld):
-                    self._drop(owner)
+                    self._drop(owner, sentence)
                 else:
                     kept.append(sentence)
             out.append(" ".join(kept))
@@ -56,7 +57,11 @@ class Text:
         text = re.sub(r"\n{3,}", "\n\n", text).strip()
         return self.privacy.text(text)
 
-    def _drop(self, owner):
+    def _drop(self, owner, sentence=""):
+        key = (owner, re.sub(r"\s+", " ", sentence).strip())
+        if key in self._seen:
+            return
+        self._seen.add(key)
         self.dropped[owner] = self.dropped.get(owner, 0) + 1
 
     def bullets(self, note, sections=("Highlights", "Description")):
@@ -249,7 +254,9 @@ def yaml_dump(obj, indent=0):
     pad = "  " * indent
     out = []
     for key, value in obj.items():
-        if isinstance(value, dict):
+        if value == {} or value == []:
+            out.append(f"{pad}{key}: {'{}' if isinstance(value, dict) else '[]'}")
+        elif isinstance(value, dict):
             out.append(f"{pad}{key}:")
             out.append(yaml_dump(value, indent + 1))
         elif isinstance(value, list):

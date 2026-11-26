@@ -23,6 +23,7 @@ class Decision:
     withheld: dict = field(default_factory=dict)  # title -> reason
     pending_ask: list = field(default_factory=list)  # ask notes without an OK
     names_withheld: set = field(default_factory=set)
+    names_by_title: dict = field(default_factory=dict)  # withheld title -> its names
 
 
 def load_consent(path):
@@ -63,6 +64,7 @@ def decide(notes, consent):
             d.withheld[note.title] = reason
             if note.type in CV_TYPES:
                 d.names_withheld |= note.names()
+                d.names_by_title[note.title] = note.names()
         else:
             d.exported.append(note)
     return d

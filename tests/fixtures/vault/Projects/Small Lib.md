@@ -14,3 +14,7 @@ cv_visibility: show
 ## Description
 
 A tiny parsing library.
+
+## Agent notes
+
+Stars refreshed by the metrics script.

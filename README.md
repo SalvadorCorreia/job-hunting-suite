@@ -23,7 +23,7 @@ Status: early. The architecture is in `docs/design/suite-architecture.md` and
 | `vendor/career-ops` | career-ops, a git submodule pinned to a release tag |
 | `bin/career-ops` | runs a career-ops script or npm command with your data root |
 | `bin/data-root` | prints the data root: `$CAREER_OPS_ROOT`, `data_root` in the config, or `<vault>/.career-ops` |
-| `bin/bridge-export` | exports the vault profile into the data root: `cv.md`, `config/profile.yml`, `modes/_profile.md`. `--plan` shows what is exported and withheld; `--approve TITLE` gives the OK for a `cv_visibility: ask` note |
+| `bin/bridge-export` | exports the vault profile into the data root: `cv.md`, `config/profile.yml`, `modes/_profile.md`, `modes/_brief.md`, `article-digest.md`, `data/career-profile.yml`, `config/cv-facts.json`. `--plan` shows what is exported and withheld; `--check` compares the data root with the vault; `--approve TITLE` gives the OK for a `cv_visibility: ask` note |
 | `bridge/` | the bridge (stdlib Python): vault reader, export rules, privacy level slot, renderers |
 | `scripts/privacy-check.py` | blocks personal data and secrets; CI and a pre-commit hook run it |
 | `docs/` | design and guides |
@@ -53,9 +53,30 @@ bin/career-ops doctor.mjs
   name still appears in the output.
 - Files in the data root that the bridge did not write are never overwritten (`--force`
   keeps a `.bak`).
+- **CV text and agent notes are kept apart** (job-hunter `docs/schema.md`). Only a note's
+  CV sections (`## Description`, `## Highlights`; `## Summary` in the profile) reach
+  `cv.md`, `article-digest.md` and the brief. `## Agent notes`, and every other section,
+  go to `data/career-profile.yml` as `agent_notes` beside an entry's `facts`. career-ops
+  selects CV bullets only from `facts`, so an agent note never reaches a CV.
+- `data/career-profile.yml` facts are `review_status: verified` (only confirmed notes are
+  exported) and point at their vault note and line (`evidence`). An item that names a
+  withheld note is left out of it entirely, since its quote would carry the name.
+- `config/cv-facts.json` lists the project metrics the bridge writes. Hidden notes are
+  kept out of every file rather than named: `bridge_forbid_hidden_names: true` also puts
+  their names in `forbidden_phrases`, so career-ops' CV fact gate blocks them by name,
+  at the cost of those names being readable in the data root.
+- **Diff check:** `bin/bridge-export --check` rebuilds the export from the vault and fails
+  (exit 1) when a line of it is missing from the data root, or a withheld name is
+  present in any bridge file. It writes nothing.
+- **Metrics freshness:** with `job_hunter_dir` set, an export first runs job-hunter's
+  `scripts/update-metrics.py --max-age N` (`bridge_metrics_max_age_days`, default 7), so
+  only projects not refreshed in that time are fetched. `--refresh-metrics` refreshes
+  every project: use it right before sending a CV. `--no-metrics` skips the refresh;
+  `--plan` and `--check` never refresh.
 - Settings, as flat keys in the suite config: `bridge_stars_over` (show GitHub stars only
   above this), `bridge_show_grades`, `bridge_cv_max_pages`, `bridge_cv_output_format`,
-  `bridge_spend_tier`, `bridge_output_language`, `bridge_privacy_level` (only `open` so far).
+  `bridge_spend_tier`, `bridge_output_language`, `bridge_privacy_level` (only `open` so far),
+  `bridge_forbid_hidden_names`, `bridge_metrics_max_age_days`.
   `job_hunter_dir` makes the bridge take the vault path from job-hunter's
   `scripts/vault-path`.
 
