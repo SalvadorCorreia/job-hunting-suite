@@ -24,6 +24,7 @@ Status: early. The architecture is in `docs/design/suite-architecture.md` and
 | `bin/career-ops` | runs a career-ops script or npm command with your data root |
 | `bin/data-root` | prints the data root: `$CAREER_OPS_ROOT`, `data_root` in the config, or `<vault>/.career-ops` |
 | `bin/bridge-export` | exports the vault profile into the data root: `cv.md`, `config/profile.yml`, `modes/_profile.md`, `modes/_brief.md`, `article-digest.md`, `data/career-profile.yml`, `config/cv-facts.json`. `--plan` shows what is exported and withheld; `--check` compares the data root with the vault; `--approve TITLE` gives the OK for a `cv_visibility: ask` note |
+| `bin/shadow-run` | M3 shadow run: job-hunter's old scanner and career-ops `scan.mjs` on the same sources, on a fresh data root; lists postings only one side found, by source (`shadow/`). No LLM |
 | `bridge/` | the bridge (stdlib Python): vault reader, export rules, privacy level slot, renderers |
 | `scripts/privacy-check.py` | blocks personal data and secrets; CI and a pre-commit hook run it |
 | `docs/` | design and guides |

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# M3 shadow run: old scanner vs career-ops scan on the same searches. See shadow/run.py.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$here"
+exec python3 -m shadow.run "$@"
