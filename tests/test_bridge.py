@@ -102,6 +102,17 @@ class BridgeTest(unittest.TestCase):
         titles = [n.title for n in load_vault(self.vault)]
         self.assertEqual(titles.count("Project"), 0)
 
+    def test_obsidian_plugin_notes_ignored(self):
+        """career-ops-plugin-obsidian writes untyped tracker notes into the vault (v0.1.0):
+        they never become facts, and no export line comes from them."""
+        folder = self.vault / "Career Ops" / "Applications"
+        folder.mkdir(parents=True)
+        (folder / "zenith-engineer.md").write_text(
+            '---\ncompany: "Zenith"\nrole: "Engineer"\nstatus: "Applied"\nscore: 4.2\n'
+            'source: "career-ops"\n---\n# Zenith — Engineer\n', encoding="utf-8")
+        self.assertNotIn("zenith-engineer", [n.title for n in load_vault(self.vault)])
+        self.assertNotIn("Zenith", self.all_text(self.build()[0]))
+
     def test_leak_check_stops_export(self):
         with self.assertRaises(policy.LeakError):
             policy.assert_no_leak({"cv.md": "Built hidden-tool."}, {"Hidden Tool", "hidden-tool"})
