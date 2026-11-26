@@ -85,19 +85,27 @@ Precedents that decide eligibility:
   Localidade, Modelo de trabalho and Tipo. Source proposal
   [#7686](https://github.com/career-ops-hq/career-ops/issues/7686); branch updated with that number, PR next.
 
+**Built 2026-11-26:** Net-Empregos (PT, all sectors), `providers/netempregos.mjs` reading
+category, area and search pages (18 a page), plus an opt-in `charset` in `_http.mjs` (the
+pages are ISO-8859-1). Operator Cenário Virtual, Unipessoal Lda. Corrections to the earlier
+row: robots.txt disallows `?*chaves=` (keyword search), not everything allowed; the RSS
+holds the newest 1,000 offers, 17 hours on 2026-11-26. The site serves its login page for
+~26 minutes after a fast walk, so pages go 1.5 s apart. Proposal
+[#7827](https://github.com/career-ops-hq/career-ops/issues/7827), PR
+[#7828](https://github.com/career-ops-hq/career-ops/pull/7828).
+
 ### B. Promising, one more check before building
 
 | Source | What is known | Open point |
 |---|---|---|
-| Net-Empregos (PT, all sectors) | 55,933 offers. Server-rendered search `/pesquisa-empregos.asp?chaves=&categoria=&cidade=&page=N`, 18 per page; for `python` the walk returned 355, the total shown. Featured ads marked (`job-item-destaque`). 1 of 1,000 feed items "Confidencial". robots allows everything | RSS (`/rss.asp`) has only the newest 1,000 (about 4 hours), so the provider must read search pages with a page cap. Applying needs a free account. Operator name not yet read |
-| Expresso Emprego (PT) | 1,931 offers, `/ofertas-emprego?page=N`, 15 per page; employer on every card; run by Impresa | Featured placement and how applying works not checked; about 470 offers are abroad |
-| Teamlyzer (PT, IT) | 1,120 jobs, `/companies/jobs?page=N`; "Concorrer" redirects to the employer's own careers site or ATS (8 of 10), or LinkedIn (2) | Whether employers post there or Teamlyzer collects the postings (rule 5) is not visible from public pages: ask the operator or the maintainer |
 | Tecnoempleo (ES, IT) | 1,789 offers, server-rendered, `?pagina=N`; robots `Crawl-delay: 5` | Employer attribution, featured ads and applying not checked |
 
 ### C. Not eligible, or blocked
 
 | Source | Why |
 |---|---|
+| Expresso Emprego (PT) | Checked 2026-11-26: 10 of 25 sampled offers apply on hosco.com (`utm_medium=partnership`), imports from another board that list pages do not mark (rule 5); 1,964 offers, most of the rest Michael Page and Adecco feeds |
+| Teamlyzer (PT, IT) | Terms (updated 2026-10-15) forbid automated data collection without Teamlyzer's written consent, the ElEmpleo precedent. Only with that consent |
 | IEFP (PT public employment service) | No offer names its employer, in the list or on the offer page (rule 1). Readable and free to apply otherwise |
 | SAPO Emprego (PT) | Only the first page is server-rendered; further pages come from a JSON search behind an hCaptcha gate the site can switch on (rule 6). Not pursued |
 | EURES (EU portal) | Public search API works, but it republishes the national employment services' vacancies (rule 5); the Portuguese item sampled named no employer |
