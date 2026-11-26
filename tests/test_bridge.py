@@ -243,6 +243,12 @@ class BridgeTest(unittest.TestCase):
         yml = self.career_profile(self.build({"ask_approved": ["Maybe Demo"]})[0])
         self.assertIn('label: "maybe-demo"', yml)
 
+    def test_brief_says_nothing_about_unset_relocation(self):
+        self.assertIn("Open to relocation: no.", self.build()[0]["modes/_brief.md"])
+        prefs = self.vault / "Profile" / "Preferences.md"
+        prefs.write_text(prefs.read_text(encoding="utf-8").replace("relocation: false\n", ""), encoding="utf-8")
+        self.assertNotIn("relocation", self.build()[0]["modes/_brief.md"].lower())
+
     def test_brief_has_no_template_placeholders(self):
         brief = self.build()[0]["modes/_brief.md"]
         template = (CO / "modes" / "_brief.template.md").read_text(encoding="utf-8")

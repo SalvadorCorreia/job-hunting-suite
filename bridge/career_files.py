@@ -223,8 +223,9 @@ def render_brief(profile, prefs, notes, text, settings):
         for key, label in (("locations", "Acceptable locations"), ("work_mode", "Work modes")):
             if as_list(q.get(key)):
                 place.append(f"{label}: {', '.join(as_list(q.get(key)))}")
-        if q.get("relocation") != "":
-            place.append(f"Open to relocation: {'yes' if str(q.get('relocation')).lower() == 'true' else 'no'}")
+        relocation = str(q.get("relocation", "")).strip().lower()
+        if relocation in ("true", "false"):  # unset or unreadable: say nothing
+            place.append(f"Open to relocation: {'yes' if relocation == 'true' else 'no'}")
     if place:
         lines += ["## Location"] + [f"- {x}." for x in place] + [""]
     if prefs:
