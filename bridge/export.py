@@ -35,7 +35,7 @@ OUTPUTS = ("cv.md", "config/profile.yml", "modes/_profile.md", "modes/_brief.md"
            "data/career-profile.yml", "config/cv-facts.json", CV_TEMPLATE)
 DEFAULTS = {"stars_over": 0, "show_grades": True, "cv_max_pages": "", "cv_output_format": "html", "cv_template": "suite",
             "spend_tier": "standard", "output_language": "en", "privacy_level": "open",
-            "forbid_hidden_names": False, "metrics_max_age_days": 7}
+            "forbid_hidden_names": False, "metrics_max_age_days": 7, "page_format": ""}
 
 
 def config_path():

@@ -154,6 +154,11 @@ class BridgeTest(unittest.TestCase):
                      'country: "Freedonia"', "max_pages: 1", 'output: "en"']:
             self.assertIn(line, yml)
 
+    def test_page_format_only_when_set(self):
+        self.assertNotIn("page_format", self.build()[0]["config/profile.yml"])
+        self.assertIn('page_format: "a4"', self.build(page_format="a4")[0]["config/profile.yml"])
+        self.assertEqual(export.settings_from({"bridge_page_format": "a4"})["page_format"], "a4")
+
     def test_privacy_level_slot(self):
         from bridge import privacy
         self.assertEqual(privacy.level().value("candidate.email", "a"), "a")
@@ -370,7 +375,14 @@ class ContractTest(unittest.TestCase):
         try:
             vault = tmp / "vault"
             shutil.copytree(FIXTURE, vault)
-            export.main(["--vault", str(vault), "--data-root", str(tmp / "root")])
+            config = tmp / "suite.yaml"
+            config.write_text("bridge_page_format: a4\n", encoding="utf-8")
+            os.environ["JOB_HUNTING_SUITE_CONFIG"] = str(config)
+            try:
+                export.main(["--vault", str(vault), "--data-root", str(tmp / "root")])
+            finally:
+                os.environ["JOB_HUNTING_SUITE_CONFIG"] = str(Path(tempfile.gettempdir()) / "no-such-suite-config.yaml")
+            self.assertIn('page_format: "a4"', (tmp / "root" / "config" / "profile.yml").read_text(encoding="utf-8"))
             res = subprocess.run(["node", "validate-profile.mjs", "--profile",
                                   str(tmp / "root" / "config" / "profile.yml"), "--json"],
                                  cwd=CO, capture_output=True, text=True)

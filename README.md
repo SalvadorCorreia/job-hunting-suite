@@ -76,7 +76,8 @@ bin/career-ops doctor.mjs
 - Settings, as flat keys in the suite config: `bridge_stars_over` (show GitHub stars only
   above this), `bridge_show_grades`, `bridge_cv_max_pages`, `bridge_cv_output_format`,
   `bridge_spend_tier`, `bridge_output_language`, `bridge_privacy_level` (only `open` so far),
-  `bridge_forbid_hidden_names`, `bridge_metrics_max_age_days`.
+  `bridge_forbid_hidden_names`, `bridge_metrics_max_age_days`, `bridge_page_format` (`a4`,
+  `letter` or `auto`; unset leaves career-ops' default, Letter).
   `job_hunter_dir` makes the bridge take the vault path from job-hunter's
   `scripts/vault-path`.
 

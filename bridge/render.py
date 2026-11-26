@@ -322,6 +322,9 @@ def render_profile_yml(profile, prefs, notes, settings, privacy):
                      "authorized_in": as_list(q.get("work_authorization")) if prefs else []},
         "language": {"output": settings["output_language"]},
         "spend_tier": settings["spend_tier"],
+        # The sheet for every CV renderer (career-ops lib/page-format.mjs): `a4`,
+        # `letter` or `auto` (the employer's country). Unset: career-ops' default, Letter.
+        "page_format": settings.get("page_format", ""),
         "cv": {"output_format": settings["cv_output_format"],
                "max_pages": settings["cv_max_pages"],
                "template": settings["cv_template"]},
