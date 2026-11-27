@@ -52,17 +52,21 @@ CV_STYLES = {"ats": ("templates/cv-links.css", "templates/cv-ats.css"),
 CV_STYLE_SECTIONS = {"ats": SUITE / "templates/sections-ats", "career-ops": None}
 
 
-def cv_template_css(style):
+def check_cv_style(style):
     if style not in CV_STYLES:
         raise ValueError(f"bridge_cv_style must be one of {', '.join(CV_STYLES)}, not {style!r}")
+
+
+def cv_template_css(style):
+    """The CSS the style adds to career-ops' base template."""
+    check_cv_style(style)
     return "".join((SUITE / f).read_text(encoding="utf-8") for f in CV_STYLES[style])
 
 
 def cv_template_sections(style):
     """{relpath: text} of the pack's section partials: career-ops' own, with the style's
     replacements, each marked as bridge output."""
-    if style not in CV_STYLES:
-        raise ValueError(f"bridge_cv_style must be one of {', '.join(CV_STYLES)}, not {style!r}")
+    check_cv_style(style)
     files = {p.name: p for p in sorted(BASE_SECTIONS.glob("*.html"))}
     own = CV_STYLE_SECTIONS[style]
     if own:
