@@ -35,7 +35,17 @@ OUTPUTS = ("cv.md", "config/profile.yml", "modes/_profile.md", "modes/_brief.md"
            "data/career-profile.yml", "config/cv-facts.json", CV_TEMPLATE)
 DEFAULTS = {"stars_over": 0, "show_grades": True, "cv_max_pages": "", "cv_output_format": "html", "cv_template": "suite",
             "spend_tier": "standard", "output_language": "en", "privacy_level": "open",
-            "forbid_hidden_names": False, "metrics_max_age_days": 7, "page_format": ""}
+            "forbid_hidden_names": False, "metrics_max_age_days": 7, "page_format": "", "cv_style": "ats"}
+# CSS added to career-ops' base HTML CV template, by `bridge_cv_style`. Every style keeps
+# links visible; `ats` also gives the CV the look of job-hunter's LaTeX `ats` class.
+CV_STYLES = {"ats": ("templates/cv-links.css", "templates/cv-ats.css"),
+             "career-ops": ("templates/cv-links.css",)}
+
+
+def cv_template_css(style):
+    if style not in CV_STYLES:
+        raise ValueError(f"bridge_cv_style must be one of {', '.join(CV_STYLES)}, not {style!r}")
+    return "".join((SUITE / f).read_text(encoding="utf-8") for f in CV_STYLES[style])
 
 
 def config_path():
@@ -133,7 +143,7 @@ def build(vault, settings, consent):
         "config/cv-facts.json": career_files.render_cv_facts(exported, decision, settings),
         CV_TEMPLATE: render.render_cv_template(
             (SUITE / "vendor/career-ops/templates/cv-template.html").read_text(encoding="utf-8"),
-            (SUITE / "templates/cv-links.css").read_text(encoding="utf-8")),
+            cv_template_css(settings["cv_style"])),
     }
     policy.assert_no_leak(leak_view(outputs), decision.names_withheld)
     return outputs, decision, text

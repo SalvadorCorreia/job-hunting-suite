@@ -1,0 +1,194 @@
+  /* job-hunting-suite, `ats` look: the metrics of job-hunter's LaTeX `ats-cv` class
+     (cv/templates/ats/ats-cv.cls) on career-ops' HTML template, so a CV rendered by
+     career-ops' pdf mode reads like the ones the old engine built. A4, 10 pt
+     Helvetica-metric sans (Liberation Sans, already first in the base font stack),
+     black text, one dark blue accent, links in classic link blue, one column.
+     Sizes are in pt and margins in cm, the units the class uses. */
+  :root {
+    --accent-color: #1F3A68;
+    --link-color: #0645AD;
+    --font-size: 10pt;
+    /* ats-cv.cls: top and bottom 1.4cm, sides 1.6cm. */
+    --page-margin: 1.4cm 1.6cm;
+  }
+  body {
+    line-height: 1.26;
+    color: #000;
+  }
+  .page { padding: 0; }
+
+  /* Header: name, then the contact line. */
+  .header { margin-bottom: 2pt; }
+  .header h1 {
+    font-size: 20pt;
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: var(--accent-color);
+    margin-bottom: 3pt;
+  }
+  .header-title {
+    font-size: 12pt;
+    font-weight: 400;
+    color: #000;
+    text-transform: none;
+    letter-spacing: 0;
+    margin: 0 0 3pt;
+  }
+  .header-gradient { display: none; }
+  .contact-row {
+    gap: 0;
+    font-size: 9pt;
+    line-height: 1.26;
+    color: #000;
+  }
+  .contact-row a {
+    color: var(--link-color);
+    text-decoration: none;
+  }
+  /* Only web addresses are blue, as in the class; phone and email stay plain text. */
+  .contact-row a[href^="tel:"], .contact-row a[href^="mailto:"] { color: #000; }
+  /* As in the class, no line of contacts starts or ends with "|": each item carries the
+     separator in front of it, in its own left margin; the row is shifted left by that
+     margin and the header clips it, so the separator of an item that starts a line falls
+     outside the page and is not drawn. */
+  .header { overflow: hidden; }
+  .contact-row { margin-inline-start: -1.2em; }
+  .contact-row > * {
+    position: relative;
+    margin-inline-start: 1.2em;
+  }
+  .contact-row > *:not(:last-child)::after { content: none; }
+  .contact-row > *::before {
+    content: "|";
+    position: absolute;
+    inset-inline-start: -0.75em;
+    color: #000;
+  }
+
+  /* Sections: a bold accent heading over a thin accent rule. */
+  .section { margin: 7pt 0 0; }
+  .section-title {
+    font-size: 12pt;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--accent-color);
+    border-bottom: 0.6pt solid var(--accent-color);
+    padding-bottom: 1pt;
+    margin-bottom: 3pt;
+  }
+  .summary-text {
+    font-size: var(--font-size);
+    line-height: 1.26;
+    color: #000;
+  }
+  .summary-text strong { color: #000; }
+
+  /* Entries: bold first line with the dates on the right, the rest regular. */
+  .job, .project, .edu-item { margin: 2pt 0 1pt; }
+  .job-header, .edu-header { margin: 0; gap: 8pt; }
+  .job-company, .project-title, .edu-title {
+    font-size: var(--font-size);
+    font-weight: 700;
+    color: #000;
+  }
+  .job-period, .edu-year {
+    font-size: 9pt;
+    color: #000;
+  }
+  .job-role, .edu-org {
+    font-size: var(--font-size);
+    font-weight: 400;
+    color: #000;
+    margin: 0;
+  }
+  .edu-org::before { content: "\2013\00a0"; }
+  .job-location, .edu-location {
+    font-size: var(--font-size);
+    color: #000;
+  }
+  .job-context {
+    font-size: var(--font-size);
+    line-height: 1.26;
+    color: #000;
+    margin-top: 1pt;
+  }
+  .job ul {
+    padding-left: 1.1em;
+    margin-top: 1pt;
+  }
+  .job li {
+    font-size: var(--font-size);
+    line-height: 1.26;
+    color: #000;
+    margin-bottom: 0.5pt;
+  }
+  .job li strong { font-weight: 700; }
+
+  /* Projects: the address after the name is the link (cv-links.css), in link blue. */
+  .project-title a::after { color: var(--link-color); text-decoration: none; font-size: 9pt; }
+  .project-badge {
+    font-size: 9pt;
+    color: #000;
+    background: none;
+    padding: 0;
+  }
+  .project-desc, .edu-desc {
+    font-size: var(--font-size);
+    line-height: 1.26;
+    color: #000;
+    margin-top: 0;
+  }
+  .project-tech {
+    font-size: 9pt;
+    font-style: italic;
+    color: #000;
+    margin-top: 0;
+  }
+
+  /* Certifications and awards as plain lines, not a table. */
+  .cert-table, .cert-item, .cert-item > *,
+  .award-table, .award-item, .award-item > * { display: inline; }
+  /* font-size 0 drops the markup's whitespace between the parts; each part sets its own. */
+  .cert-item, .award-item { display: block; font-size: 0; margin-bottom: 1pt; }
+  .cert-item > *, .award-item > * {
+    padding: 0;
+    width: auto;
+    text-align: start;
+    white-space: normal;
+    font-size: var(--font-size);
+    font-weight: 400;
+    color: #000;
+  }
+  .cert-org:not(:empty)::before, .cert-year:not(:empty)::before,
+  .award-org:not(:empty)::before, .award-year:not(:empty)::before { content: ", "; }
+  .interests-line {
+    font-size: var(--font-size);
+    color: #000;
+  }
+
+  /* Skills: one "Category: items" line each. */
+  .skills-grid { display: block; }
+  .skill-item {
+    font-size: var(--font-size);
+    line-height: 1.26;
+    color: #000;
+    margin-bottom: 1pt;
+  }
+  .skill-category {
+    font-size: var(--font-size);
+    font-weight: 700;
+    color: #000;
+  }
+
+  /* Competency tags as a plain comma-separated line. */
+  .competencies-grid { display: block; }
+  .competency-tag {
+    font-size: var(--font-size);
+    color: #000;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .competency-tag:not(:last-child)::after { content: ", "; }

@@ -152,6 +152,23 @@ class BridgeTest(unittest.TestCase):
         self.assertIn("attr(href)", outputs["data/templates/cv-template.suite.html"])
         self.assertIn("template: \"suite\"", outputs["config/profile.yml"])
 
+    def test_cv_style(self):
+        ats = self.build()[0]["data/templates/cv-template.suite.html"]
+        self.assertIn("--page-margin: 1.4cm 1.6cm", ats)
+        self.assertIn("attr(href)", ats)
+        plain = self.build(cv_style="career-ops")[0]["data/templates/cv-template.suite.html"]
+        self.assertNotIn("1.4cm 1.6cm", plain)
+        self.assertIn("attr(href)", plain)
+        self.assertEqual(export.settings_from({"bridge_cv_style": "career-ops"})["cv_style"], "career-ops")
+        with self.assertRaises(ValueError):
+            self.build(cv_style="fancy")
+
+    def test_ats_css_appended_after_base_rules(self):
+        # Later rules win at equal specificity: the suite CSS must follow every base rule.
+        out = self.build()[0]["data/templates/cv-template.suite.html"]
+        style = out.split("<style>", 1)[1].split("</style>", 1)[0]
+        self.assertGreater(style.index("--page-margin: 1.4cm 1.6cm"), style.index("--page-margin: 0.6in"))
+
     def test_grades_setting(self):
         self.assertIn("Grade: 15/20", self.build()[0]["cv.md"])
         self.assertNotIn("15/20", self.build(show_grades=False)[0]["cv.md"])
