@@ -78,15 +78,23 @@ bin/career-ops doctor.mjs
   above this), `bridge_show_grades`, `bridge_cv_max_pages`, `bridge_cv_output_format`,
   `bridge_spend_tier`, `bridge_output_language`, `bridge_privacy_level` (only `open` so far),
   `bridge_forbid_hidden_names`, `bridge_metrics_max_age_days`, `bridge_page_format` (`a4`,
-  `letter` or `auto`; unset leaves career-ops' default, Letter), `bridge_cv_style` (below).
-- **CV look:** the bridge writes `data/templates/cv-template.suite.html`, career-ops' own
-  HTML CV template plus the suite's CSS, rebuilt from the pinned base on every export.
+  `letter` or `auto`; unset leaves career-ops' default, Letter), `bridge_cv_style` and `bridge_cv_section_order` (below).
+- **CV look:** the bridge writes the template pack `data/templates/suite/`: career-ops'
+  own HTML CV template plus the suite's CSS (`cv-template.suite.html`) and the section
+  partials it renders with (`sections/`), rebuilt from the pinned base on every export. A
+  `data/templates/cv-template.suite.html` left by an older export is removed when the bridge
+  wrote it (career-ops refuses two templates with one name).
   `bridge_cv_style: ats` (default) gives it the look of job-hunter's LaTeX `ats` class:
   A4 margins, 10 pt Helvetica-metric sans, one dark blue accent, full URLs in link blue,
-  plain lines instead of tags and tables (`templates/cv-ats.css`). `career-ops` keeps
-  career-ops' look. Both show every link's address. `tests/test_cv_render.py` renders a
-  fictional CV through career-ops' `build-cv-html.mjs` and `generate-pdf.mjs` and checks
-  the PDF as an ATS would read it.
+  plain lines instead of tags and tables, one bullet per project point, and
+  "institution, place" / "role, place" lines (`templates/cv-ats.css`,
+  `templates/sections-ats/`). `career-ops` keeps career-ops' look and partials. Both show
+  every link's address. `bridge_cv_section_order` lists sections to put first, for example
+  `summary, education, projects, skills, experience` for a student CV; the others follow in
+  career-ops' order (keys: summary, competencies, experience, projects, education,
+  certifications, awards, interests, skills). `tests/test_cv_render.py` renders a fictional
+  CV through career-ops' `build-cv-html.mjs` and `generate-pdf.mjs`, checks the PDF as an
+  ATS would read it, and runs career-ops' own template lint.
   `job_hunter_dir` makes the bridge take the vault path from job-hunter's
   `scripts/vault-path`.
 

@@ -45,7 +45,10 @@
    "name": "example-scanner",
    "url": "https://github.com/example/scanner",
    "tech": "Python, Docker",
-   "description": "Static analyser that finds 90% of seeded deserialization bugs at 3 ms per file; 450 stars on GitHub."
+   "bullets": [
+    "Static analyser that finds 90% of seeded deserialization bugs at 3 ms per file.",
+    "Used by 3 security teams; 450 stars on GitHub."
+   ]
   },
   {
    "name": "fuzz-harness-kit",

@@ -103,7 +103,24 @@
     color: #000;
     margin: 0;
   }
-  .edu-org::before { content: "\2013\00a0"; }
+  /* Built-in builder (no partial): the institution follows the degree after a dash. */
+  .edu-title > .edu-org::before { content: "\2013\00a0"; }
+  /* With the suite's partials: "institution, place" and "role, place" on one line. */
+  .edu-where:empty { display: none; }
+  .edu-where > .edu-location, .job-where > .job-location { font-size: var(--font-size); }
+  .edu-org + .edu-location::before, .job-role + .job-location::before { content: ", "; }
+  .job-where .job-role { display: inline; }
+  .edu-points {
+    padding-left: 1.1em;
+    margin: 1pt 0 0;
+  }
+  .edu-points:empty { display: none; }
+  .edu-points li {
+    font-size: var(--font-size);
+    line-height: 1.26;
+    color: #000;
+    margin-bottom: 0.5pt;
+  }
   .job-location, .edu-location {
     font-size: var(--font-size);
     color: #000;
@@ -145,6 +162,22 @@
     font-style: italic;
     color: #000;
     margin-top: 0;
+  }
+  /* With the suite's projects partial: "name  address – technologies", then one bullet
+     per point, as the class sets a project. */
+  .project-title + .project-tech { display: inline; font-size: var(--font-size); }
+  .project-title + .project-tech::before { content: "\2013\00a0"; font-style: normal; }
+  .project-title:has(+ .project-tech) { display: inline; }
+  .project-title:has(+ .project-tech)::after { content: " "; }
+  .project-points {
+    padding-left: 1.1em;
+    margin: 1pt 0 0;
+  }
+  .project-points:empty { display: none; }
+  .project-points li {
+    font-size: var(--font-size);
+    line-height: 1.26;
+    margin-bottom: 0.5pt;
   }
 
   /* Certifications and awards as plain lines, not a table. */

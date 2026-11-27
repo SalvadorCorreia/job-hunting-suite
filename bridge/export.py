@@ -30,22 +30,45 @@ from . import career_files, policy, privacy, render
 from .vault import load_vault
 
 SUITE = Path(__file__).resolve().parent.parent
-CV_TEMPLATE = "data/templates/cv-template.suite.html"
+# The CV template is a career-ops template pack: its own folder, with the section
+# partials it renders with in `sections/` beside it, apart from the flat templates.
+CV_PACK = "data/templates/suite"
+CV_TEMPLATE = f"{CV_PACK}/cv-template.suite.html"
+# Where exports before the pack wrote the template. career-ops refuses two files that
+# claim one template name, so the export removes this file when the bridge wrote it.
+LEGACY_CV_TEMPLATE = "data/templates/cv-template.suite.html"
+BASE_SECTIONS = SUITE / "vendor/career-ops/templates/sections"
 OUTPUTS = ("cv.md", "config/profile.yml", "modes/_profile.md", "modes/_brief.md", "article-digest.md",
            "data/career-profile.yml", "config/cv-facts.json", CV_TEMPLATE)
 DEFAULTS = {"stars_over": 0, "show_grades": True, "cv_max_pages": "", "cv_output_format": "html", "cv_template": "suite",
             "spend_tier": "standard", "output_language": "en", "privacy_level": "open",
-            "forbid_hidden_names": False, "metrics_max_age_days": 7, "page_format": "", "cv_style": "ats"}
+            "forbid_hidden_names": False, "metrics_max_age_days": 7, "page_format": "", "cv_style": "ats",
+            "cv_section_order": ""}
 # CSS added to career-ops' base HTML CV template, by `bridge_cv_style`. Every style keeps
 # links visible; `ats` also gives the CV the look of job-hunter's LaTeX `ats` class.
 CV_STYLES = {"ats": ("templates/cv-links.css", "templates/cv-ats.css"),
              "career-ops": ("templates/cv-links.css",)}
+# Section partials a style replaces; the others are career-ops' own.
+CV_STYLE_SECTIONS = {"ats": SUITE / "templates/sections-ats", "career-ops": None}
 
 
 def cv_template_css(style):
     if style not in CV_STYLES:
         raise ValueError(f"bridge_cv_style must be one of {', '.join(CV_STYLES)}, not {style!r}")
     return "".join((SUITE / f).read_text(encoding="utf-8") for f in CV_STYLES[style])
+
+
+def cv_template_sections(style):
+    """{relpath: text} of the pack's section partials: career-ops' own, with the style's
+    replacements, each marked as bridge output."""
+    if style not in CV_STYLES:
+        raise ValueError(f"bridge_cv_style must be one of {', '.join(CV_STYLES)}, not {style!r}")
+    files = {p.name: p for p in sorted(BASE_SECTIONS.glob("*.html"))}
+    own = CV_STYLE_SECTIONS[style]
+    if own:
+        files.update({p.name: p for p in sorted(own.glob("*.html"))})
+    return {f"{CV_PACK}/sections/{name}": f"<!-- {render.MARKER} -->\n" + p.read_text(encoding="utf-8")
+            for name, p in files.items()}
 
 
 def config_path():
@@ -142,8 +165,11 @@ def build(vault, settings, consent):
         "data/career-profile.yml": career_files.render_career_profile(profile, exported, text, vault),
         "config/cv-facts.json": career_files.render_cv_facts(exported, decision, settings),
         CV_TEMPLATE: render.render_cv_template(
-            (SUITE / "vendor/career-ops/templates/cv-template.html").read_text(encoding="utf-8"),
+            render.reorder_sections(
+                (SUITE / "vendor/career-ops/templates/cv-template.html").read_text(encoding="utf-8"),
+                render.parse_section_order(settings["cv_section_order"])),
             cv_template_css(settings["cv_style"])),
+        **cv_template_sections(settings["cv_style"]),
     }
     policy.assert_no_leak(leak_view(outputs), decision.names_withheld)
     return outputs, decision, text
@@ -171,6 +197,20 @@ def write(root, outputs, backup):
         tmp = path.with_name(path.name + ".tmp")
         tmp.write_text(content, encoding="utf-8")
         tmp.replace(path)
+
+
+def remove_legacy_template(root):
+    """Remove the template earlier exports wrote outside the pack, only if the bridge
+    wrote it; a file of the user's own under that name is left and reported."""
+    path = root / LEGACY_CV_TEMPLATE
+    if not path.exists():
+        return False
+    if render.MARKER not in path.read_text(encoding="utf-8"):
+        print(f"Left alone, not written by the bridge: {LEGACY_CV_TEMPLATE}. career-ops will refuse "
+              f"two templates named 'suite' until it is renamed or removed.")
+        return False
+    path.unlink()
+    return True
 
 
 def refresh_metrics(config, vault, max_age, run=subprocess.run):
@@ -299,6 +339,7 @@ def main(argv=None):
         return 0
     backup = check_writable(root, outputs, args.force)
     write(root, outputs, backup)
+    remove_legacy_template(root)
     manifest = {
         "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "data_root": str(root),

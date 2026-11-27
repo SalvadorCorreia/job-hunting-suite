@@ -149,14 +149,14 @@ class BridgeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             render.render_cv_template("<html></html>", "")
         outputs = self.build()[0]
-        self.assertIn("attr(href)", outputs["data/templates/cv-template.suite.html"])
+        self.assertIn("attr(href)", outputs[export.CV_TEMPLATE])
         self.assertIn("template: \"suite\"", outputs["config/profile.yml"])
 
     def test_cv_style(self):
-        ats = self.build()[0]["data/templates/cv-template.suite.html"]
+        ats = self.build()[0][export.CV_TEMPLATE]
         self.assertIn("--page-margin: 1.4cm 1.6cm", ats)
         self.assertIn("attr(href)", ats)
-        plain = self.build(cv_style="career-ops")[0]["data/templates/cv-template.suite.html"]
+        plain = self.build(cv_style="career-ops")[0][export.CV_TEMPLATE]
         self.assertNotIn("1.4cm 1.6cm", plain)
         self.assertIn("attr(href)", plain)
         self.assertEqual(export.settings_from({"bridge_cv_style": "career-ops"})["cv_style"], "career-ops")
@@ -165,7 +165,7 @@ class BridgeTest(unittest.TestCase):
 
     def test_ats_css_appended_after_base_rules(self):
         # Later rules win at equal specificity: the suite CSS must follow every base rule.
-        out = self.build()[0]["data/templates/cv-template.suite.html"]
+        out = self.build()[0][export.CV_TEMPLATE]
         style = out.split("<style>", 1)[1].split("</style>", 1)[0]
         self.assertGreater(style.index("--page-margin: 1.4cm 1.6cm"), style.index("--page-margin: 0.6in"))
 
@@ -206,6 +206,58 @@ class BridgeTest(unittest.TestCase):
         self.assertIn("Hidden Tool", manifest["withheld"])
         for rel in export.OUTPUTS:
             self.assertNotIn("Hidden Tool", (self.root / rel).read_text())
+
+    def test_section_order(self):
+        base = (CO / "templates" / "cv-template.html").read_text(encoding="utf-8")
+        titles = lambda html: re.findall(r"\{\{SECTION_([A-Z]+)\}\}", html)
+        self.assertEqual(render.reorder_sections(base, []), base)
+        out = render.reorder_sections(base, render.parse_section_order(" Education , projects"))
+        self.assertEqual(titles(out)[:2], ["EDUCATION", "PROJECTS"])
+        rest = [t for t in titles(base) if t not in ("EDUCATION", "PROJECTS")]
+        self.assertEqual(titles(out)[2:], rest)
+        self.assertEqual(sorted(out), sorted(base))
+        self.assertGreater(out.index("<!-- END -->"), out.index("{{SECTION_" + titles(out)[-1] + "}}"))
+        for bad in ("educaton", "skills, skills"):
+            with self.assertRaises(ValueError):
+                render.parse_section_order(bad)
+        with self.assertRaises(ValueError):
+            render.reorder_sections(base.replace("<!-- END -->", ""), ["skills"])
+        with self.assertRaises(ValueError):
+            render.reorder_sections(base.replace("  <!-- PROJECTS -->\n", ""), ["skills"])
+        exported = self.build(cv_section_order="education")[0][export.CV_TEMPLATE]
+        self.assertEqual(titles(exported)[0], "EDUCATION")
+        self.assertEqual(titles(self.build()[0][export.CV_TEMPLATE]), titles(base))
+
+    def test_cv_template_is_a_pack_with_its_sections(self):
+        outputs = self.build()[0]
+        self.assertTrue(export.CV_TEMPLATE.startswith(export.CV_PACK + "/"))
+        sections = {rel for rel in outputs if rel.startswith(export.CV_PACK + "/sections/")}
+        base = {p.name for p in export.BASE_SECTIONS.glob("*.html")}
+        self.assertTrue(base, "career-ops ships section partials")
+        self.assertEqual(sections, {f"{export.CV_PACK}/sections/{n}" for n in base})
+        for rel in sections:
+            self.assertIn(render.MARKER, outputs[rel])
+            self.assertIn("<!--ENTRY-->", outputs[rel])
+        ats = outputs[f"{export.CV_PACK}/sections/projects.html"]
+        self.assertIn('<ul class="project-points">', ats)
+        self.assertIn('class="edu-where"', outputs[f"{export.CV_PACK}/sections/education.html"])
+        self.assertIn('class="job-where"', outputs[f"{export.CV_PACK}/sections/experience.html"])
+        plain = self.build(cv_style="career-ops")[0][f"{export.CV_PACK}/sections/projects.html"]
+        self.assertNotIn("project-points", plain)
+        self.assertIn((export.BASE_SECTIONS / "projects.html").read_text(encoding="utf-8"), plain)
+
+    def test_cli_removes_only_its_own_legacy_template(self):
+        args = ["--vault", str(self.vault), "--data-root", str(self.root), "--no-metrics"]
+        legacy = self.root / export.LEGACY_CV_TEMPLATE
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text(f"<!DOCTYPE html>\n<!-- {render.MARKER} -->\n")
+        self.assertEqual(export.main(args), 0)
+        self.assertFalse(legacy.exists())
+        self.assertTrue((self.root / export.CV_TEMPLATE).exists())
+        self.assertTrue((self.root / export.CV_PACK / "sections" / "projects.html").exists())
+        legacy.write_text("<!DOCTYPE html>\n<!-- the user's own -->\n")
+        self.assertEqual(export.main(args), 0)
+        self.assertTrue(legacy.exists())
 
     def test_cli_consent(self):
         args = ["--vault", str(self.vault), "--data-root", str(self.root)]

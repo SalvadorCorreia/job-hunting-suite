@@ -48,10 +48,14 @@ class AtsRender(unittest.TestCase):
     @classmethod
     def render(cls, name, style, payload=PAYLOAD):
         root = cls.tmp / name
-        (root / "tpl").mkdir(parents=True)
-        template = root / "tpl" / "cv-template.suite.html"
+        # The pack exactly as the bridge exports it: template plus its sections/.
         base = (CO / "templates" / "cv-template.html").read_text(encoding="utf-8")
-        template.write_text(render.render_cv_template(base, export.cv_template_css(style)), encoding="utf-8")
+        files = {export.CV_TEMPLATE: render.render_cv_template(base, export.cv_template_css(style)),
+                 **export.cv_template_sections(style)}
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text, encoding="utf-8")
+        template = root / export.CV_TEMPLATE
         html, pdf = root / "cv.html", root / "cv.pdf"
         env = dict(os.environ, CAREER_OPS_ROOT=str(root))
         for args in (["build-cv-html.mjs", str(payload), str(html), str(template)],
@@ -81,10 +85,26 @@ class AtsRender(unittest.TestCase):
         text = " ".join(self.text("ats").split())
         facts = [payload["candidate"]["name"], payload["candidate"]["email"]]
         facts += [b for job in payload["experience"] for b in job["bullets"]]
-        facts += [p["description"] for p in payload["projects"]]
+        facts += [p["description"] for p in payload["projects"] if "description" in p]
+        facts += [b for p in payload["projects"] for b in p.get("bullets", [])]
         facts += [s["items"] for s in payload["skills"]]
         for fact in facts:
             self.assertIn(" ".join(fact.split()), text)
+
+    def test_project_points_are_bullets(self):
+        # Each point of a project is its own bullet line, not one merged paragraph.
+        lines = [l.strip() for l in self.text("ats").splitlines() if l.strip()]
+        self.assertTrue(any(l.startswith("Static analyser that finds 90%") for l in lines))
+        self.assertTrue(any(l.startswith("Harness generator for C libraries") for l in lines))
+        html = (self.pdf["ats"].parent / "cv.html").read_text(encoding="utf-8")
+        self.assertEqual(html.count('<li class="project-desc">'), 4)
+        self.assertTrue(any(l.startswith("Used by 3 security teams") for l in lines))
+
+    def test_where_lines_join_place(self):
+        lines = [l.strip() for l in self.text("ats").splitlines() if l.strip()]
+        self.assertIn("Example University, Springfield, Freedonia", lines)
+        self.assertIn("Backend Developer (part-time), Springfield, Freedonia", lines)
+        self.assertTrue(any(l.startswith("Thesis: static detection") for l in lines))
 
     def test_no_ligature_characters(self):
         self.assertFalse(LIGATURES & set(self.text("ats")))
@@ -107,6 +127,17 @@ class AtsRender(unittest.TestCase):
         self.assertIn("Freedonia", contact[1])
         for line in contact:
             self.assertFalse(line.startswith("|") or line.endswith("|"), line)
+
+    def test_career_ops_template_lint_passes(self):
+        # career-ops' own ATS lint of user templates, static and on a rendered PDF.
+        for style in export.CV_STYLES:
+            env = dict(os.environ, CAREER_OPS_ROOT=str(self.pdf[style].parent))
+            for extra in ([], ["--render"]):
+                res = subprocess.run(["node", "cv-templates.mjs", "lint", "cv", "suite", *extra], cwd=CO,
+                                     env=env, capture_output=True, text=True, timeout=300)
+                result = json.loads(res.stdout)
+                self.assertTrue(result["ok"], (style, extra, result.get("error")))
+                self.assertEqual(result["findings"], [], (style, extra))
 
     def test_helvetica_metric_font_embedded(self):
         fonts = subprocess.run(["pdffonts", str(self.pdf["ats"])], capture_output=True, text=True, check=True).stdout

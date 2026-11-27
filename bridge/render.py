@@ -384,6 +384,59 @@ def render_profile_md(profile, prefs, text):
     return "\n".join(lines).rstrip() + "\n"
 
 
+SECTION_KEYS = ("summary", "competencies", "experience", "projects", "education",
+                "certifications", "awards", "interests", "skills")
+_SECTION_COMMENT = re.compile(r"(?m)^[ \t]*<!-- [A-Z][A-Z /&]* -->[ \t]*\n")
+
+
+def parse_section_order(raw):
+    """`bridge_cv_section_order` ("education, projects") as a list of section keys."""
+    keys = [k.strip().lower() for k in (raw or "").split(",") if k.strip()]
+    unknown = [k for k in keys if k not in SECTION_KEYS]
+    if unknown:
+        raise ValueError(f"bridge_cv_section_order: unknown section(s) {', '.join(unknown)}; "
+                         f"known: {', '.join(SECTION_KEYS)}")
+    if len(set(keys)) != len(keys):
+        raise ValueError("bridge_cv_section_order names a section twice")
+    return keys
+
+
+def reorder_sections(html, order):
+    """Move the base template's section blocks into `order`; sections not named keep
+    their order after the named ones. career-ops renders sections in the order the
+    template places their titles. Each block runs from its `<!-- NAME -->` comment to the
+    next one, between the first section and `<!-- END -->`; a base template laid out
+    differently raises ValueError rather than guess."""
+    if not order:
+        return html
+    end = html.find("<!-- END -->")
+    marks = [m for m in _SECTION_COMMENT.finditer(html, 0, end if end != -1 else 0)]
+    blocks = []
+    for i, m in enumerate(marks):
+        stop = marks[i + 1].start() if i + 1 < len(marks) else None
+        body = html[m.start():stop]
+        keys = [k for k in SECTION_KEYS if "{{SECTION_" + k.upper() + "}}" in body]
+        blocks.append((keys, m.start(), stop))
+    sections = [(b[0][0], b) for b in blocks if len(b[0]) == 1]
+    found = [k for k, _ in sections]
+    if end == -1 or sorted(found) != sorted(SECTION_KEYS) or any(len(b[0]) > 1 for b in blocks):
+        raise ValueError("career-ops' CV template no longer has one commented block per section "
+                         "before <!-- END -->; bridge_cv_section_order cannot be applied")
+    first = sections[0][1][1]
+    last_stop = html.index("<!-- END -->", first)
+    # Find where the END comment's own line starts, so the blocks keep their indentation.
+    last_stop = html.rfind("\n", 0, last_stop) + 1
+    by_key = {}
+    for idx, (key, (_, start, stop)) in enumerate(sections):
+        stop = stop if idx + 1 < len(sections) else last_stop
+        by_key[key] = html[start:stop]
+    if html[first:last_stop] != "".join(by_key[k] for k in found):
+        raise ValueError("career-ops' CV template has content between its section blocks; "
+                         "bridge_cv_section_order cannot be applied")
+    ordered = list(order) + [k for k in found if k not in order]
+    return html[:first] + "".join(by_key[k] for k in ordered) + html[last_stop:]
+
+
 def render_cv_template(base_html, css):
     """career-ops' base HTML CV template plus the suite's CSS, marked as bridge output.
     Built from the pinned base on every export, so upstream template fixes carry over."""
