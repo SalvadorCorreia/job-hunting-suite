@@ -13,7 +13,7 @@ company watch lists. LinkedIn and Glassdoor stay out (login, terms). EURAXESS ha
 
 | Source | Country | Access | Status upstream | Verdict |
 |---|---|---|---|---|
-| Jobindex | DK | Official RSS, no key | Never proposed on its own (only inside the closed multi-feature PR #1826) | **Ready for a provider PR** |
+| Jobindex | DK | Official RSS, no key | Own-ads-only provider merged 2026-11-27 (PR #7768) | **Merged** |
 | Le Forem (ODWB open data) | BE (Wallonia) | Open data API, CC BY-SA 4.0, titles only | Nothing | Anonymous quota (10,000 calls a day) was exhausted on 2026-11-23: unreliable without a free key. Keyed, so issue first |
 | ITJobs.pt | PT | Free API key | Nothing | Keyed: issue first |
 | Adzuna | 10 EU countries and GB | Free API key | Nothing | Keyed: issue first; may be routed to a plugin |
@@ -42,15 +42,15 @@ and whether feed totals match the site (rule 3).
 
 ### Status (2026-11-23)
 
-Provider, tests, `SUPPORTED_JOB_BOARDS.md` row and `portals.example.yml` lines are on
-branch `feature/jobindex-provider` of the fork (not pushed). Live check: 205 postings for
+Merged 2026-11-27 as PR
+[#7768](https://github.com/career-ops-hq/career-ops/pull/7768). Before that, live check: 205 postings for
 `q=python`, the same as the site. Full upstream test suite green. Open question for the
 maintainer (rule 5): 117 of those 205 are postings Jobindex collects from elsewhere,
 some from other job boards. The maintainer closed techjobs.vn (#6471), a crawl of
 employer careers pages, under rule 5, so the provider now keeps only the ads placed on
 Jobindex (88 of 205) and counts the rest under `collected`. Source proposal
 [#7677](https://github.com/career-ops-hq/career-ops/issues/7677) (posted 2026-11-23)
-asks whether that is acceptable. The PR waits for that answer.
+asked whether that is acceptable; the maintainer merged the own-ads-only provider.
 
 ## Step 3: wider research (2026-11-23)
 
@@ -92,7 +92,8 @@ row: robots.txt disallows `?*chaves=` (keyword search), not everything allowed; 
 holds the newest 1,000 offers, 17 hours on 2026-11-26. The site serves its login page for
 ~26 minutes after a fast walk, so pages go 1.5 s apart. Proposal
 [#7827](https://github.com/career-ops-hq/career-ops/issues/7827), PR
-[#7828](https://github.com/career-ops-hq/career-ops/pull/7828).
+[#7828](https://github.com/career-ops-hq/career-ops/pull/7828): changes requested on
+2026-11-27 (CodeRabbit's four points), fixed in `e25b263d` and `2aa601b9`.
 
 ### B. Promising, one more check before building
 
