@@ -18,7 +18,7 @@
   .page { padding: 0; }
 
   /* Header: name, then the contact line. */
-  .header { margin-bottom: 2pt; }
+  .header { margin-bottom: 2pt; overflow: hidden; }  /* overflow: see the contact row below */
   .header h1 {
     font-size: 20pt;
     line-height: 1.2;
@@ -49,9 +49,8 @@
   .contact-row a[href^="tel:"], .contact-row a[href^="mailto:"] { color: #000; }
   /* As in the class, no line of contacts starts or ends with "|": each item carries the
      separator in front of it, in its own left margin; the row is shifted left by that
-     margin and the header clips it, so the separator of an item that starts a line falls
-     outside the page and is not drawn. */
-  .header { overflow: hidden; }
+     margin and the header clips it (overflow: hidden above), so the separator of an item
+     that starts a line falls outside the page and is not drawn. */
   .contact-row { margin-inline-start: -1.2em; }
   .contact-row > * {
     position: relative;
@@ -107,7 +106,6 @@
   .edu-title > .edu-org::before { content: "\2013\00a0"; }
   /* With the suite's partials: "institution, place" and "role, place" on one line. */
   .edu-where:empty { display: none; }
-  .edu-where > .edu-location, .job-where > .job-location { font-size: var(--font-size); }
   .edu-org + .edu-location::before, .job-role + .job-location::before { content: ", "; }
   .job-where .job-role { display: inline; }
   .edu-points {
