@@ -18,6 +18,65 @@ folder around career-ops, and a kit friends can copy. A feature career-ops lacks
 as a PR to career-ops, or as a plugin in the career-ops plugin registry when the core
 refuses it. Only what career-ops refuses everywhere, and nothing else, lives in the suite.
 
+## The plan at a glance
+
+Green: career-ops. Yellow: a career-ops plugin. Orange: our contribution (section 6).
+Blue: the suite. Purple: job-hunter, until its phase replaces it.
+
+```mermaid
+flowchart LR
+  you([You])
+  subgraph sgSuite["job-hunting-suite"]
+    data[("career-data/<br>data root, never in git")]
+    plugins["Curated plugin list<br>with free-key steps"]
+    guides["Setup guides<br>mail first"]
+    auto["Auto-apply, opt-in<br>parity gate"]
+  end
+  subgraph sgCo["career-ops"]
+    intake["intake, expand<br>review gate"]
+    cvmd["cv.md, article-digest.md,<br>career-profile.yml"]
+    scan["scan.mjs, daily"]
+    judge["Evaluate, dashboard"]
+    cv["Tailored CV<br>fact gate"]
+    apply["apply mode<br>fills, never submits"]
+    tracker["Tracker, follow-ups"]
+    prep["Interview prep"]
+  end
+  gmail["gmail, linkedin-alerts"]
+  cal["google-calendar,<br>outlook-interviews"]
+  p4["P4 mail-sorting plugin"]
+  contrib["P1-P3, P5-P16<br>PRs and plugins"]
+  jh["job-hunter and vault<br>until phases 2-5"]
+
+  you --> intake --> cvmd --> cv --> apply --> tracker
+  cvmd -.-> data
+  gmail --> scan --> judge --> cv
+  auto -. submit .-> tracker
+  p4 --> tracker
+  tracker --> prep
+  cal --> prep
+  plugins -.-> gmail
+  plugins -.-> cal
+  guides -.-> p4
+  contrib -.-> sgCo
+  jh -. replaced by .-> scan
+  jh -. replaced by .-> p4
+
+  classDef coNode fill:#1e3a2a,stroke:#3fb950,color:#e6edf3
+  classDef plugNode fill:#3a3418,stroke:#d4a72c,color:#e6edf3
+  classDef conNode fill:#3d2a16,stroke:#f0883e,color:#e6edf3
+  classDef suiteNode fill:#16323a,stroke:#39c5cf,color:#e6edf3
+  classDef retNode fill:#2d2440,stroke:#a371f7,color:#e6edf3
+  class intake,cvmd,scan,judge,cv,apply,tracker,prep coNode
+  class gmail,cal plugNode
+  class p4,contrib conNode
+  class data,plugins,guides,auto suiteNode
+  class jh retNode
+```
+
+The same plan as an Obsidian canvas exists once in the owner's vault, as a snapshot of
+2026-11-29. It is not kept up to date; this file is the source.
+
 ## 2. What the suite is for
 
 1. **The working folder.** career-ops as a submodule pinned to a release, and the
