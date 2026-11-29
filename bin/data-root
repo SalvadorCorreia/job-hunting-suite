@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Print the career-ops data root (personal data; never inside this repo).
+# Print the career-ops data root (personal data; never in this repo's git history).
 # Order: $CAREER_OPS_ROOT, then data_root in the suite config,
 # then <vault>/.career-ops when a vault is configured (vault mode).
+# Inside the suite folder it may only be a path git ignores (career-data/).
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 config="${JOB_HUNTING_SUITE_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/job-hunting-suite/config.yaml}"
@@ -19,7 +20,12 @@ if [[ -z "$root" ]]; then
 fi
 root="${root/#\~/$HOME}"
 case "$(realpath -m "$root")/" in
-  "$(realpath "$here")/"*) echo "Data root $root is inside the suite repo; personal data must live outside it." >&2; exit 1 ;;
+  "$(realpath "$here")/"*)
+    # Inside the suite: allowed only where git ignores it, so nothing personal is committed.
+    if ! git -C "$here" check-ignore -q -- "$(realpath -m "$root")/.data-root-probe"; then
+      echo "Data root $root is inside the suite repo but not ignored by git; use career-data/ (in .gitignore) or a folder outside the repo." >&2
+      exit 1
+    fi ;;
 esac
 mkdir -p "$root"
 echo "$root"
