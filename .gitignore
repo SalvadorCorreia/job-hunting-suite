@@ -7,3 +7,5 @@ data/
 reports/
 output/
 cv.md
+# your career-ops data root (profile, tracker, CVs): never in this repo
+career-data/

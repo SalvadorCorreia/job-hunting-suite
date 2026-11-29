@@ -1,0 +1,243 @@
+# Roadmap: move to career-ops, contribute what it lacks, retire job-hunter
+
+Decided by the owner on 2026-11-29. It replaces the migration roadmap of 2026-11-20 to
+2026-11-28 (job-hunter's `docs/archive/roadmap-2026-11-28.md`), whose end state was a vault-centred
+suite with career-ops underneath. The reasons are in job-hunter's `docs/design/decision.md`, section 0. This file is the
+canonical plan; job-hunter's `docs/roadmap.md` only points here.
+
+Checked against career-ops `main` `81582e0c` (2026-11-29). career-ops merges dozens of PRs
+a day: re-check every "exists upstream" claim before acting on it.
+
+## 1. The decision in one paragraph
+
+career-ops becomes the job-search system. Its data root holds the profile (`cv.md` as the
+master CV, `article-digest.md`, `data/career-profile.yml`), the pipeline, the tracker and
+the generated CVs. job-hunter and the Obsidian vault are retired and then archived.
+job-hunting-suite stays, with a new and small purpose (section 2): the owner's working
+folder around career-ops, and a kit friends can copy. A feature career-ops lacks is built
+as a PR to career-ops, or as a plugin in the career-ops plugin registry when the core
+refuses it. Only what career-ops refuses everywhere, and nothing else, lives in the suite.
+
+## 2. What the suite is for
+
+1. **The working folder.** career-ops as a submodule pinned to a release, and the
+   career-ops data root in a folder inside the suite (`career-data/`). That folder is in
+   the suite's `.gitignore` and never enters the suite's history; it may be its own
+   private git repository for backups and history. The privacy hook and CI keep checking
+   every commit.
+2. **A curated plugin set.** The career-ops plugins (registry or community) the owner has
+   tried and found worth it: one list with what each is for, the verdict, the install
+   command and its settings, so a friend gets the same setup in one step. A plugin that
+   needs an API key ships with step-by-step instructions to get a free key.
+3. **Setup guides career-ops lacks.** First the mail setup: a `+jobs` address, forwarding
+   to a separate mailbox the agent reads, Gmail labels, the delete queue and the phone
+   alert (today in job-hunter's `docs/email-alerts-setup.md` and
+   `docs/design/inbox-sync.md`). A guide that suits every career-ops user is offered
+   upstream as a docs PR instead.
+4. **Auto-apply, opt-in.** The one piece of code career-ops refuses everywhere (section 8,
+   D1).
+
+No bridge, no vault, no scoring, no scanner of its own.
+
+## 3. Rules
+
+1. **Upstream first.** Anything worth keeping is a career-ops PR or a registry plugin; the
+   suite holds only section 2.
+2. **job-hunter is not maintained, only kept alive until replaced.** Its daily research
+   and inbox runs are the only things reading job alerts and employer replies until
+   phases 2 and 4 replace them, so a bug there that could lose a reply is fixed. Nothing
+   else is changed. Once both runs are replaced, the repo is archived and never touched.
+3. **Nothing is deleted before it has been carried over and the owner says so.** Before
+   any deletion: a dated archive, and a check that each record type is in career-ops.
+4. **One source of truth per record type.** During the move that is the career-ops file
+   as soon as a phase moves it, never both.
+5. **Personal data never touches git history**, in any repo. The data root lives in the
+   suite folder but is ignored by it.
+6. **Re-check upstream before building and before each PR**, and follow the contribution
+   rules: issue first for owner-reviewed paths and new features; bug fixes, docs and
+   zero-auth providers go straight to a PR; no force push on an open PR.
+7. **Every plugin or provider that needs a key** comes with instructions to get a free
+   one, in its README and in the suite's plugin list.
+
+## 4. What career-ops already covers
+
+| Need | job-hunter today | career-ops | Gap |
+|---|---|---|---|
+| Master CV with everything, tailored by selection | Vault profile notes, rendered by the suite bridge | `cv.md` and `article-digest.md`; `pdf` and `latex` modes select from them | None |
+| Imported facts stay unconfirmed until reviewed | `verified: false` | `career-profile.mjs import --review` keeps each fact's source quote and marks it `verified` only after review | None |
+| Never invent facts | Skill rules | `verify-cv-facts.mjs` checks a generated CV against `cv.md` and `article-digest.md` | None |
+| Hidden facts (`cv_visibility: hide`) | Never exported | Keep them out of `cv.md`. Text in an HTML comment in `cv.md` is never evidence (#7989) | No enforcement in code: P1 |
+| Ask-first facts (`cv_visibility: ask`) | `--approve` in the bridge | A house rule in `modes/_custom.md`, followed by the agent | Not enforced in code: P1 |
+| Import from a CV, LinkedIn export, diplomas | `profile-import` | `intake` mode, `documents/` folder (`.md`, `.txt`, `.pdf`, `.docx`) | None |
+| Import from GitHub | `profile-import` (GitHub profile) | `expand` mode plus `github-evidence.mjs` (authored PRs and commits, via `gh`); `evidence-freshness.mjs` warns when that scan is old | None |
+| Prompt for other AIs (what ChatGPT, Gemini, ... know about you) | `prompts/ai-profile-export.md` | Nothing. Their answer can already go into `documents/` as a `.md` file for `intake` | P2 |
+| Stars and downloads on the CV, refreshed before sending | `update-metrics.py` | GitHub stars are read by `github-evidence.mjs`, but nothing refreshes a number already written in `cv.md`; store downloads are not read at all | P3 |
+| Find the CV sent to a company | Open the Application folder in the vault | `node find.mjs <company>` gives the tracker row, report and PDF of every CV career-ops generated (`data/pdf-index.tsv`); the dashboard | CVs made elsewhere (before career-ops, or by hand) cannot be added: P13 |
+| Daily scan, sources, dedupe | `research-scan.py`, timer | `scan.mjs`, `portals.yml`, scheduled scans (`docs/AUTOMATION.md`) | Sources: section 5 |
+| Job alert emails into the pipeline | `research-add.py` | `gmail` plugin (leads from a label, DMARC-checked); LinkedIn alert mail drop (`lib/linkedin-mail-drop.mjs`); `linkedin-alerts` registry plugin | Check the alert senders the owner gets (phase 2) |
+| Mail setup (forwarding, agent mailbox, labels) | job-hunter's `docs/email-alerts-setup.md` | The `gmail` plugin documents only its OAuth setup | Guide: suite section 2.3, or P16 |
+| Replies from employers update the status | `inbox-sync` (daily, Gmail labels, report, phone alert) | Reads `data/reply-proposals/*.json` (`docs/REPLY_PROPOSALS.md`, v1 draft), but ships no producer | P4 |
+| Rating postings | Per-criterion ratings, `score.py` | Holistic evaluation (0-5); RFC #1356 proposes facts-first scoring | P6 (RFC) |
+| Application tracker | `Applications/` notes, `applications.py` | `data/applications.md`, `status-log.tsv`, `followup-cadence.mjs`; `import-tracker.mjs` imports a CSV | None |
+| Filling application forms | `apply-fill.py`: code fills from stored answers and can submit | `apply` mode: fills in a Playwright browser it launches, never submits | Submit: suite (D1); code-only answers: P8 |
+| Interview prep | Not built (research only) | `interview-prep` (company intelligence), `interview/plan` (time-blocked plan from the posting and the date), `interview/practice`, `interview/debrief`, story bank; `google-calendar` and `outlook-interviews` registry plugins read interview dates | Plan into the calendar: P14. Coding and system-design drills: P15 |
+| Privacy (placeholders instead of personal data) | Designed, not built (job-hunter's `docs/privacy-mode.md`) | `pii-workspace.mjs` (#5714, merged 2026-11-20) | Compare first: P7 |
+| Dashboard | `Home.md` in Obsidian | Dashboard and web UI | None (Obsidian is dropped) |
+
+## 5. Job sources: what is still missing upstream
+
+From job-hunter's `sources/catalogue.json` (19 sources) and this repo's
+`docs/sources-inventory.md`:
+
+| Source | State |
+|---|---|
+| Landing.jobs, ITJobs.pt, Jobindex, The Hub, Arbeitnow, Himalayas, Remotive, RemoteOK, Jobicy, Arbeitsagentur, JobTech (`platsbanken`), Welcome to the Jungle (`wttj`), DEVITjobs family | **In career-ops.** ITJobs.pt (#7687), Jobindex (#7768) and DEVITjobs (#7685) are ours |
+| Company boards on ATSes (our watch list) | career-ops providers plus the employer registry; 9 Portuguese boards in **#8032** (issue #8031), open |
+| Net-Empregos (PT) | **#7828** open, review points answered; proposal #7827 waits on the maintainers' operator check |
+| Adzuna (10 EU countries) | **Missing, and kept:** P5 |
+| Le Forem (BE, Wallonia) | Missing. Needs a free key since its anonymous quota ran out (2026-11-23). Low value for the owner's home-city-first search; same route as Adzuna if wanted |
+| freehire | Leave to its operator (plugin registration #5286, open) |
+| Alerta Emprego (PT), Tecnoempleo (ES) | Waiting on their operators (emails drafted in the vault's `.job-hunter/autorun/drafts/`) |
+| LinkedIn, Glassdoor, EURAXESS | Not providers by design (login, terms, no feed). LinkedIn reaches career-ops through alert emails |
+
+## 6. Contributions to career-ops
+
+Each one needs its own upstream re-check first. "Issue" means open an issue before code.
+
+| # | Contribution | Route | Size | State |
+|---|---|---|---|---|
+| P0 | Open PRs: #8027 Rippling URLs, #8029 LaTeX without experience, #8030 fact gate and the skills block, #8032 employer registry, #7828 Net-Empregos | Wait for review; answer points in one sitting | - | Open |
+| P1 | **Fact visibility:** mark a fact in `cv.md` / `career-profile.yml` as hidden (never in a CV) or ask-first (needs an OK per application), enforced by the CV tools and `verify-cv-facts.mjs`, not only by the agent | Issue (data contract is owner-reviewed) | M | Not started |
+| P2 | **Export prompt for other AIs:** a prompt the user pastes into ChatGPT, Gemini or Claude.ai, and an `intake` source kind for its answer, imported unverified through the existing review gate. job-hunter's `prompts/ai-profile-export.md` is the starting text | Issue (new feature) | S | Not started |
+| P3 | **Live metrics:** refresh numbers already in `cv.md` (GitHub stars; store downloads from Google Play, npm, PyPI and similar), rounded down, before a CV is sent; reuse `evidence-freshness.mjs`'s opt-in pattern | Issue | M | Not started |
+| P4 | **Mail sorting as a plugin:** turn inbox-sync into a Gmail plugin that sorts application mail and writes `data/reply-proposals/*.json` (#3333). The design and threat model in job-hunter's `docs/design/inbox-sync.md` carry over: mail is untrusted, so the plugin never sends, never deletes without the user's OK, and never passes mail text to a step that runs commands | Issue, then a registry plugin | M-L | Not started |
+| P5 | **Adzuna:** a registry plugin with a `provider` hook and `requiredEnv` for the user's own free key (as `serper`, `tavily` and `exa` do), or a core provider if the maintainers prefer. Read Adzuna's API terms first (attribution, use limits); ship key instructions (rule 7) | Issue | S | Not started |
+| P6 | **Facts-first scoring:** per-criterion ratings with quotes, total computed in code, unknowns become questions for the employer; our rater fixtures | RFC discussion #1356 (comment drafted in the vault's autorun drafts) | M | Draft |
+| P7 | **Privacy:** study `pii-workspace.mjs` and contribute only what it lacks from job-hunter's `docs/privacy-mode.md` (same-length placeholders, a token map no model task can read, stored form answers that never reach a model) | Issue | M | Not started |
+| P8 | **Code-only form answers:** let `apply` fill fields from stored answers with code, so personal answers never reach the model | Issue; depends on P7 | M | Not started |
+| P9 | Page-fill check for one-page CVs | PR | S | Not started |
+| P10 | Company signals (legal entity, status, funding from public registers, exact match only) | Issue; compare `company-funded.mjs`, `company-history.mjs` | M | Not started |
+| P11 | Learning from decisions (weight and gate suggestions from outcomes) | After P6 | S-M | Not started |
+| P12 | Bugs found while moving over | PR | S | Ongoing |
+| P13 | **CVs made elsewhere:** add a PDF made outside career-ops (before finding it, or by hand) to a tracker row, so `find.mjs` and the dashboard list it like a generated one (`data/pdf-index.tsv`, `check-output-names.mjs`) | Issue | S | Not started |
+| P14 | **Prep plan into the calendar:** `interview/plan` also writes its time blocks as an `.ics` file | Issue | S | Not started |
+| P15 | **Coding and system-design drills** linked to the target interview, with spaced review: contribute to slothprep (MIT, reads career-ops' interview files), not career-ops, whose core keeps practice apps out | slothprep issue | M | Not started |
+| P16 | **Mail setup guide**, if the maintainers want it upstream; otherwise it stays in the suite (section 2.3) | Docs PR | S | Not started |
+
+Dropped: the Obsidian export plugin issue (no Obsidian), the weekly plan skill and the
+"broaden" trigger (no evidence the owner needs them now), the suite bridge and its `ats`
+HTML template pack. `bin/shadow-run` is used once more in phase 2, then
+removed.
+
+## 7. Phases
+
+### Phase 1. Profile and data root
+
+1. **Move the data root into the suite.** It is `<vault>/.career-ops` today, so deleting
+   the vault would delete it. Move it to `<suite>/career-data/`, add that folder to the
+   suite's `.gitignore` first, and point `CAREER_OPS_ROOT` at it. Optionally make
+   `career-data/` its own private git repository. job-hunter's runs keep reading the vault
+   until phase 5.
+2. The suite bridge has written the profile into the data root (`bin/bridge-export`,
+   2026-11-28, `--check` passing): `cv.md`, `article-digest.md`, `config/profile.yml`,
+   `modes/_profile.md` and `data/career-profile.yml` hold every fact the owner allowed.
+   From now on, edit those files only. The vault profile notes are frozen.
+3. Hidden facts (`cv_visibility: hide`) stay out of the data root completely until P1
+   exists.
+4. Ask-first facts (`cv_visibility: ask`, 5 notes) were not exported, since none had an
+   OK. List them for the owner; for each one kept, add it to `cv.md` and a house rule to
+   `modes/_custom.md` ("ask before using X").
+5. Metrics: refresh stars and downloads by hand before sending a CV until P3 exists.
+6. Section order for a student CV (education and projects before experience): a house
+   rule in `modes/_custom.md`, which the `pdf` mode reads for section-order preferences.
+
+Done when: a CV for one real posting, built only from career-ops files, passes
+`verify-cv-facts.mjs` and the owner judges it at least as good as job-hunter's; `git
+status` in the suite shows nothing under `career-data/`.
+
+### Phase 2. Job search in career-ops
+
+1. Move the sources: `portals.yml` with the owner's searches, the boards from job-hunter's
+   watch list (most are in the employer registry), home city first.
+2. Schedule `scan.mjs` daily (`docs/AUTOMATION.md`).
+3. Job alert emails through the `gmail` plugin (it needs a Google OAuth client and a
+   refresh token in `.env`), the LinkedIn mail drop or the `linkedin-alerts` plugin;
+   check that they read every alert sender job-hunter's `research-add.py` handled.
+4. Compare one week of both systems with `bin/shadow-run` (no LLM): every
+   posting job-hunter finds, career-ops finds too, or its source is on section 5's list.
+5. Import the open or shortlisted Position notes into the pipeline; the rest stay in the
+   archive.
+6. Start the suite's plugin list (section 2.2) with the plugins used so far.
+7. Then stop job-hunter's research timer (job-hunter's `scripts/install-schedule.sh`).
+
+Done when: a week of daily career-ops scans with nothing found only by job-hunter.
+
+### Phase 3. Applications into career-ops
+
+1. Export the 56 Application notes to CSV (company, role, date applied, status, posting
+   URL, the columns `import-tracker.mjs` reads) and bring them in with it.
+2. Copy each sent CV into `output/` under career-ops' file naming
+   (`{NNN}-{company-slug}-cv-{candidate-slug}-{YYYY-MM-DD}.pdf`, `DATA_CONTRACT.md`), with
+   the tracker number the import gave it. Until P13 they are found by file name.
+3. Check the statuses and dates against job-hunter's `scripts/applications.py` table.
+4. Apply with career-ops' `apply` mode; the suite's submit step (D1) comes later.
+
+Done when: every application is in the tracker with the same status and date, and the
+CV sent for each is in `output/` under its tracker number.
+
+### Phase 4. Mail
+
+1. Write the mail setup guide (section 2.3) from job-hunter's docs.
+2. Build P4. Until then the daily inbox-sync run stays on, and its outcomes are entered
+   into the career-ops tracker with `set-status.mjs`.
+3. Then stop job-hunter's inbox timer.
+
+Done when: an employer reply reaches the career-ops tracker without job-hunter.
+
+### Phase 5. Retire job-hunter and the vault
+
+1. Archive: a dated `.tgz` of the vault and `.job-hunter/` state, and a git tag on
+   job-hunter.
+2. Check each record type against its career-ops home (sections 4 and 7), and that the
+   data root is in `<suite>/career-data/`.
+3. With the owner's OK: delete the vault, archive the job-hunter repo on GitHub
+   (read-only), and remove its systemd timers.
+
+Done when: nothing runs from job-hunter and the owner has signed off on the deletion.
+
+### Phase 6. Auto-apply in the suite (D1)
+
+1. Port the submit step from job-hunter's `apply-fill.py` and `applylib.py` into the suite,
+   off by default; it reads career-ops' reports and PDF index and records each sent
+   application with `set-status.mjs`.
+2. **Parity gate before it ships:** run it and career-ops' `apply` on the same set of real
+   forms (several ATSes). It must fill at least as many fields correctly, skip nothing
+   `apply` fills, and stop on anything it cannot answer. If it is not at least as good,
+   it does not ship.
+3. Code-only filling from stored answers goes upstream as P8; the suite keeps only what
+   career-ops refuses: the submit.
+
+Done when: the parity gate passes and three real applications are sent end to end and
+recorded in the tracker.
+
+## 8. Owner decisions
+
+Decided on 2026-11-29:
+
+- career-ops is the job-search system; job-hunter and the vault are retired, then
+  archived (section 1). The vault is not kept, not even as a viewer.
+- The suite stays as the working folder, curated plugin set, setup guides and opt-in
+  auto-apply (section 2). Personal data never touches git history.
+- Missing features go upstream (section 6), not into the suite.
+- Hidden facts stay out of career-ops until P1 is built; ask-first facts are kept with a
+  house rule each.
+- **D1. Auto-submit** lives in the suite, opt-in and off by default, only if it passes the
+  parity gate against career-ops' `apply` (phase 6).
+- Adzuna is kept (P5). Keyed plugins ship key instructions (rule 7).
+
+Open:
+
+- **D2. When to delete the vault.** After phase 5's checks; the archive stays.
+
+Superseded: the 2026-11-20 decisions on one vault with no seam, the vault as canonical
+profile store, the suite bridge, and the suite's own apps (job-hunter's archived roadmap, section 7).

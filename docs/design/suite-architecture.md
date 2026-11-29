@@ -1,6 +1,6 @@
 # Job Hunting Suite: architecture
 
-> **Superseded (2026-11-29).** The suite is being retired; career-ops is the only system. See the README's status.
+> **Superseded (2026-11-29).** The suite keeps a much smaller role (README; `docs/roadmap.md`, section 2). This vault-centred architecture is history.
 
 Status: confirmed by the owner, 2026-11-22. The same picture
 as an Obsidian canvas: `docs/design/suite-architecture.canvas`. Both are drawn as lanes,
