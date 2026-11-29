@@ -127,7 +127,7 @@ No bridge, no vault, no scoring, no scanner of its own.
 | Never invent facts | Skill rules | `verify-cv-facts.mjs` checks a generated CV against `cv.md` and `article-digest.md` | None |
 | Hidden facts (`cv_visibility: hide`) | Never exported | Keep them out of `cv.md`. Text in an HTML comment in `cv.md` is never evidence (#7989) | No enforcement in code: P1 |
 | Ask-first facts (`cv_visibility: ask`) | `--approve` in the bridge | A house rule in `modes/_custom.md`, followed by the agent | Not enforced in code: P1 |
-| Import from a CV, LinkedIn export, diplomas | `profile-import` | `intake` mode, `documents/` folder (`.md`, `.txt`, `.pdf`, `.docx`) | None |
+| Import from a CV, LinkedIn export, diplomas | `profile-import` | `intake` mode, `documents/` folder (`.md`, `.txt`, `.tex`, `.pdf`; not `.docx`) | None |
 | Import from GitHub | `profile-import` (GitHub profile) | `expand` mode plus `github-evidence.mjs` (authored PRs and commits, via `gh`); `evidence-freshness.mjs` warns when that scan is old | None |
 | Prompt for other AIs (what ChatGPT, Gemini, ... know about you) | `prompts/ai-profile-export.md` | Nothing. Their answer can already go into `documents/` as a `.md` file for `intake` | P2 |
 | Stars and downloads on the CV, refreshed before sending | `update-metrics.py` | GitHub stars are read by `github-evidence.mjs`, but nothing refreshes a number already written in `cv.md`; store downloads are not read at all | P3 |
@@ -153,7 +153,7 @@ From job-hunter's `sources/catalogue.json` (19 sources) and this repo's
 | Landing.jobs, ITJobs.pt, Jobindex, The Hub, Arbeitnow, Himalayas, Remotive, RemoteOK, Jobicy, Arbeitsagentur, JobTech (`platsbanken`), Welcome to the Jungle (`wttj`), DEVITjobs family | **In career-ops.** ITJobs.pt (#7687), Jobindex (#7768) and DEVITjobs (#7685) are ours |
 | Company boards on ATSes (our watch list) | career-ops providers plus the employer registry; 9 Portuguese boards in **#8032** (issue #8031), open |
 | Net-Empregos (PT) | **#7828** open, review points answered; proposal #7827 waits on the maintainers' operator check |
-| Adzuna (10 EU countries) | **Missing, and kept:** P5 |
+| Adzuna (10 EU countries) | **Missing, and kept:** P5, as a community plugin (it cannot be in core or the registry) |
 | Le Forem (BE, Wallonia) | Missing. Needs a free key since its anonymous quota ran out (2026-11-23). Low value for the owner's home-city-first search; same route as Adzuna if wanted |
 | freehire | Leave to its operator (plugin registration #5286, open) |
 | Alerta Emprego (PT), Tecnoempleo (ES) | Waiting on their operators (emails drafted in the vault's `.job-hunter/autorun/drafts/`) |
@@ -170,7 +170,7 @@ Each one needs its own upstream re-check first. "Issue" means open an issue befo
 | P2 | **Export prompt for other AIs:** a prompt the user pastes into ChatGPT, Gemini or Claude.ai, and an `intake` source kind for its answer, imported unverified through the existing review gate. job-hunter's `prompts/ai-profile-export.md` is the starting text | Issue (new feature) | S | Not started |
 | P3 | **Live metrics:** refresh numbers already in `cv.md` (GitHub stars; store downloads from Google Play, npm, PyPI and similar), rounded down, before a CV is sent; reuse `evidence-freshness.mjs`'s opt-in pattern | Issue | M | Not started |
 | P4 | **Mail sorting as a plugin:** turn inbox-sync into a Gmail plugin that sorts application mail and writes `data/reply-proposals/*.json` (#3333). The design and threat model in job-hunter's `docs/design/inbox-sync.md` carry over: mail is untrusted, so the plugin never sends, never deletes without the user's OK, and never passes mail text to a step that runs commands | Issue, then a registry plugin | M-L | Not started |
-| P5 | **Adzuna:** a registry plugin with a `provider` hook and `requiredEnv` for the user's own free key (as `serper`, `tavily` and `exa` do), or a core provider if the maintainers prefer. Read Adzuna's API terms first (attribution, use limits); ship key instructions (rule 7) | Issue | S | Not started |
+| P5 | **Adzuna:** a community plugin in its own repository (`provider` hook, `requiredEnv` for the user's own free key), on the suite's plugin list with key instructions (rule 7). It cannot be in core or the registry: career-ops retired TheirStack, a keyed cross-source feed with a free tier, under rule 1 (candidates never pay) and rule 5 (aggregation belongs to the project) (`docs/SOURCE_INDEXING_LOG.md`). Adzuna's terms (checked 2026-11-29) allow personal job search; the free key is meant for evaluating the API, with paid plans for higher volumes; every listing shown must be labelled "Adzuna" with a link to Adzuna | Own repo, no issue needed | S | Not started |
 | P6 | **Facts-first scoring:** per-criterion ratings with quotes, total computed in code, unknowns become questions for the employer; our rater fixtures | RFC discussion #1356 (comment drafted in the vault's autorun drafts) | M | Draft |
 | P7 | **Privacy:** study `pii-workspace.mjs` and contribute only what it lacks from job-hunter's `docs/privacy-mode.md` (same-length placeholders, a token map no model task can read, stored form answers that never reach a model) | Issue | M | Not started |
 | P8 | **Code-only form answers:** let `apply` fill fields from stored answers with code, so personal answers never reach the model | Issue; depends on P7 | M | Not started |
@@ -292,7 +292,8 @@ Decided on 2026-11-29:
   house rule each.
 - **D1. Auto-submit** lives in the suite, opt-in and off by default, only if it passes the
   parity gate against career-ops' `apply` (phase 6).
-- Adzuna is kept (P5). Keyed plugins ship key instructions (rule 7).
+- Adzuna is kept (P5), as a community plugin on the suite's list. Keyed plugins ship key
+  instructions (rule 7).
 
 Open:
 
