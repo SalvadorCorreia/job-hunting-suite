@@ -15,7 +15,7 @@ company watch lists. LinkedIn and Glassdoor stay out (login, terms). EURAXESS ha
 |---|---|---|---|---|
 | Jobindex | DK | Official RSS, no key | Own-ads-only provider merged 2026-11-27 (PR #7768) | **Merged** |
 | Le Forem (ODWB open data) | BE (Wallonia) | Open data API, CC BY-SA 4.0, titles only | Nothing | Anonymous quota (10,000 calls a day) was exhausted on 2026-11-23: unreliable without a free key. Keyed, so issue first |
-| ITJobs.pt | PT | Free API key | Nothing | Keyed: issue first |
+| ITJobs.pt | PT | Free API key; public RSS without one | Provider on the keyless RSS merged 2026-11-24 (PR #7687) | **Merged** (RSS, see Step 3) |
 | Adzuna | 10 EU countries and GB | Free API key | Nothing | Keyed: issue first; may be routed to a plugin |
 | freehire | Global aggregator | Public API | The operator's own plugin is in review (#5286) | Leave to its operator |
 
@@ -99,13 +99,18 @@ holds the newest 1,000 offers, 17 hours on 2026-11-26. The site serves its login
 
 | Source | What is known | Open point |
 |---|---|---|
-| Tecnoempleo (ES, IT) | 1,789 offers, server-rendered, `?pagina=N`; robots `Crawl-delay: 5` | Employer attribution, featured ads and applying not checked |
+| Tecnoempleo (ES, IT) | 1,789 offers, server-rendered, `?pagina=N`; robots `Crawl-delay: 5` | robots.txt has `Disallow: /` for ClaudeBot, anthropic-ai, GPTBot and other AI agents (2026-11-26). Not read further; ask the operator first (email drafted 2026-11-27). Their no is a stop under rule 6 |
+| Alerta Emprego (PT, all sectors) | Checked 2026-11-27: about 6,000 offers (504 pages of 12, `?p=N`), server-rendered cards with title, employer, place and expiry; robots allows `/ofertas` and the list, `Crawl-delay: 10`; operator Alerta Emprego, Lda. (terms); a separate "Featured" block of paid ads | 6 of 12 sampled offers apply "offsite" through `/me/job_applications/offsite`, behind a login and a robots `Disallow: /me`, so whether those are the employer's own ads or imports (rule 5) cannot be seen from outside. Ask the operator before building. A full walk at 10 s a page takes about 84 minutes |
 
 ### C. Not eligible, or blocked
 
 | Source | Why |
 |---|---|
 | Expresso Emprego (PT) | Checked 2026-11-26: 10 of 25 sampled offers apply on hosco.com (`utm_medium=partnership`), imports from another board that list pages do not mark (rule 5); 1,964 offers, most of the rest Michael Page and Adecco feeds |
+| emprego.pt (PT) | Checked 2026-11-27: 8 offers a page, no total stated (rule 3 cannot be audited), "Candidatar" needs an account and shows no employer link, footer "© 1999-2018". Not worth a provider |
+| OLX Empregos (PT) | Checked 2026-11-27: a classifieds site; 12 of 52 links on the first page are paid "promoted" ads; many ads are by private people without an employer; terms are on a script-rendered help site, not read. Not pursued |
+| trabalhar.pt, carreiras.pt | Parked domains for sale (2026-11-27) |
+| Startup Portugal | No job board (`/jobs/` answers 404, 2026-11-27) |
 | Teamlyzer (PT, IT) | Terms (updated 2026-10-15) forbid automated data collection without Teamlyzer's written consent, the ElEmpleo precedent. Only with that consent |
 | IEFP (PT public employment service) | No offer names its employer, in the list or on the offer page (rule 1). Readable and free to apply otherwise |
 | SAPO Emprego (PT) | Only the first page is server-rendered; further pages come from a JSON search behind an hCaptcha gate the site can switch on (rule 6). Not pursued |
