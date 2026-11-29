@@ -1,5 +1,7 @@
 # European job sources: what career-ops lacks
 
+> **Still current (2026-11-29).** The source research behind our career-ops provider contributions. What is left: Adzuna (keyed, issue first), Le Forem (keyed), operator replies for Alerta Emprego and Tecnoempleo, and #7828 Net-Empregos in review.
+
 Candidates for contribution C1. Checked against career-ops `main` on 2026-11-23
 (`providers/`, `docs/SOURCE_INDEXING_LOG.md`, issues and PRs). Re-check before building
 any of them (roadmap rule 7).

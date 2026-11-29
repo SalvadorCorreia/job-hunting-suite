@@ -1,5 +1,7 @@
 # career-ops: what the suite relies on
 
+> **Reference (2026-11-29).** Notes from the pinned v1.40.0 and `main` of 2026-11-22; still useful for contributions, but re-check upstream before relying on any of it.
+
 Notes from reading career-ops at the pinned release `career-ops-v1.40.0` (2026-11-10),
 plus a check of upstream `main` on 2026-11-22. Sources: `ARCHITECTURE.md`,
 `docs/ARCHITECTURE.md`, `DATA_CONTRACT.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`,

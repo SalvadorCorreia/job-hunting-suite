@@ -2,7 +2,10 @@
 
 A job-search setup built around [career-ops](https://github.com/career-ops-hq/career-ops),
 plus the pieces it does not cover. career-ops does the core work: scanning, evaluation,
-tailored CVs, the tracker and interview prep. The suite adds:
+tailored CVs, the tracker and interview prep. The suite was meant to add the list below.
+Mailbox sorting, scoring, company signals and learning from decisions are now planned as
+career-ops contributions; the vault bridge is dropped; auto-apply is an open decision
+(job-hunter `docs/roadmap.md`, D1):
 
 - a bridge to an optional Obsidian vault, at the privacy level each user chooses;
 - auto-apply with three modes: review each (default), batch approval, unattended (off by
@@ -13,8 +16,14 @@ tailored CVs, the tracker and interview prep. The suite adds:
 The suite never patches or copies career-ops. It talks to it only through career-ops'
 documented files and commands, and it tracks the newest release.
 
-Status: early. The architecture is in `docs/design/suite-architecture.md` and
-`docs/design/suite-architecture.canvas`.
+**Status: being retired (2026-11-29).** The owner moved fully to career-ops: its data root
+is now the only store, and features it lacks are contributed to it as PRs or registry
+plugins instead of living here. Nothing new is built in this repo. Until the move is done
+it is used for two things only: the last bridge export of the vault profile into the data
+root (done 2026-11-28) and `bin/shadow-run` to compare job-hunter's scanner with
+career-ops' for a week. The plan is job-hunter's `docs/roadmap.md`; the reasons are in its
+`docs/design/decision.md`, section 0. The old architecture
+(`docs/design/suite-architecture.md`) is kept as history.
 
 ## Layout
 
