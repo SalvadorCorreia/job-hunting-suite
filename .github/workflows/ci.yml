@@ -35,7 +35,24 @@ jobs:
         run: npm install --ignore-scripts
       - name: career-ops quick tests
         working-directory: vendor/career-ops
-        run: node test-all.mjs --quick
+        shell: bash
+        run: |
+          set -o pipefail
+          node test-all.mjs --quick 2>&1 | tee "$RUNNER_TEMP/quick.log"
+      # test-all elides the middle of a failing node:test run, which is where the
+      # failing test is. Rerun only what failed in web/ and print the failures.
+      - name: Show failing web tests
+        if: failure()
+        working-directory: vendor/career-ops
+        shell: bash
+        run: |
+          files="$(grep -m1 'web pdf write-scope unit suites failed' "$RUNNER_TEMP/quick.log" | grep -oE 'web/tests/lib/[^ )]+\.test\.mjs' || true)"
+          [ -n "$files" ] || { echo "no failing web suite in the log"; exit 0; }
+          node --version
+          # shellcheck disable=SC2086
+          node --experimental-strip-types --test --test-reporter=spec $files > "$RUNNER_TEMP/web.log" 2>&1 || true
+          grep -E '^ℹ (pass|fail)' "$RUNNER_TEMP/web.log" || true
+          awk '/^✖ failing tests/{f=1} f' "$RUNNER_TEMP/web.log" | head -300
       - name: Wrapper resolves a data root outside the repo
         run: |
           export CAREER_OPS_ROOT="$RUNNER_TEMP/co-data"
