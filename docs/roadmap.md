@@ -165,7 +165,7 @@ Each one needs its own upstream re-check first. "Issue" means open an issue befo
 
 | # | Contribution | Route | Size | State |
 |---|---|---|---|---|
-| P0 | Open PRs: #8027 Rippling URLs, #8029 LaTeX without experience, #8030 fact gate and the skills block, #8032 employer registry, #7828 Net-Empregos | Wait for review; answer points in one sitting | - | Open |
+| P0 | Open PRs: #8032 employer registry, #7828 Net-Empregos. Merged 2026-11-30: #8027 Rippling URLs, #8029 LaTeX without experience, #8030 fact gate and the skills block | Wait for review; answer points in one sitting | - | Open |
 | P1 | **Fact visibility:** mark a fact in `cv.md` / `career-profile.yml` as hidden (never in a CV) or ask-first (needs an OK per application), enforced by the CV tools and `verify-cv-facts.mjs`, not only by the agent | Issue (data contract is owner-reviewed) | M | Not started |
 | P2 | **Export prompt for other AIs:** a prompt the user pastes into ChatGPT, Gemini or Claude.ai, and an `intake` source kind for its answer, imported unverified through the existing review gate. job-hunter's `prompts/ai-profile-export.md` is the starting text | Issue (new feature) | S | Not started |
 | P3 | **Live metrics:** refresh numbers already in `cv.md` (GitHub stars; store downloads from Google Play, npm, PyPI and similar), rounded down, before a CV is sent; reuse `evidence-freshness.mjs`'s opt-in pattern | Issue | M | Not started |
