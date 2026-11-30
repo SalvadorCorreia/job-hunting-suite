@@ -27,7 +27,9 @@ jobs:
           submodules: true
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # career-ops runs its suite on Node 24 (22.13 is only its lint floor);
+          # on 22 the web unit suites fail.
+          node-version: 24
       - name: Install career-ops (no install scripts, as upstream CI does)
         working-directory: vendor/career-ops
         run: npm install --ignore-scripts
