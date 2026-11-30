@@ -26,6 +26,8 @@ jobs:
           git fetch --quiet --tags origin
           latest="$(git tag --list 'career-ops-v*' --sort=-v:refname | head -1)"
           current="$(git describe --tags --exact-match 2>/dev/null || echo none)"
+          # The pin may sit past the newest release (a fix taken from main): never move back.
+          if git merge-base --is-ancestor "$latest" HEAD; then latest="$current"; fi
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
           echo "current=$current" >> "$GITHUB_OUTPUT"
       - name: Open a PR moving the pin
