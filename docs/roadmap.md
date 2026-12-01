@@ -190,7 +190,7 @@ removed.
 
 ## 7. Phases
 
-### Phase 1. Profile and data root
+### Phase 1. Profile and data root (done 2026-12-01)
 
 1. **Move the data root into the suite.** It is `<vault>/.career-ops` today, so deleting
    the vault would delete it. Move it to `<suite>/career-data/`, add that folder to the
@@ -215,6 +215,32 @@ removed.
 Done when: a CV for one real posting, built only from career-ops files, passes
 `verify-cv-facts.mjs` and the owner judges it at least as good as job-hunter's; `git
 status` in the suite shows nothing under `career-data/`.
+
+**Done 2026-12-01.** The test CV (a real DevSecOps posting, built from the saved
+posting text because the ad had closed) passed the fact gate on one page, and the owner
+judged it at least as good as job-hunter's. Found on the way, all fixed in `career-data/`:
+
+- The bridge exported only each note's highlights, not its description, so `cv.md`
+  never said what four of the projects are. The descriptions are
+  now in `article-digest.md` ("What it is") and as first bullets in `cv.md`; some bullets
+  were notes to self and were removed.
+- Every exported file still said "edit the vault and re-export". They now say they are
+  the source.
+- `cv.md`'s section order now matches `modes/_custom.md`, so `--allow-reorder` is not
+  needed. Activities (a student security team) render in the `experience[]` slot under the
+  label "Activities".
+- New CV rules in `modes/_custom.md`: security projects first for security roles, lean
+  skills, no Core Competencies, no coined phrases, work authorization in the header,
+  which links a project may show, confirmed roles, fit to one page without dropping
+  education, and the summary names the target role.
+- Figures were written in five files (`cv.md`, `article-digest.md`,
+  `config/profile.yml`, `config/cv-facts.json`, `modes/_brief.md`); a refresh has to
+  update all of them until P3 lands.
+
+Possible P12 bugs, to re-check upstream first: `jd-skill-gap` finds no requirements in a
+Portuguese posting (heading "Perfil"); the job-title and structure checks are skipped
+when `cv.md` has no `## Experience` section; the liveness check needs the page text,
+not the HTTP status (itjobs.pt answers 200 for a closed ad).
 
 ### Phase 2. Job search in career-ops
 
