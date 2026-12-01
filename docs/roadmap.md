@@ -135,7 +135,7 @@ No bridge, no vault, no scoring, no scanner of its own.
 | Daily scan, sources, dedupe | `research-scan.py`, timer | `scan.mjs`, `portals.yml`, scheduled scans (`docs/AUTOMATION.md`) | Sources: section 5 |
 | Job alert emails into the pipeline | `research-add.py` | `gmail` plugin (leads from a label, DMARC-checked); LinkedIn alert mail drop (`lib/linkedin-mail-drop.mjs`); `linkedin-alerts` registry plugin | Check the alert senders the owner gets (phase 2) |
 | Mail setup (forwarding, agent mailbox, labels) | job-hunter's `docs/email-alerts-setup.md` | The `gmail` plugin documents only its OAuth setup | Guide: suite section 2.3, or P16 |
-| Replies from employers update the status | `inbox-sync` (daily, Gmail labels, report, phone alert) | Reads `data/reply-proposals/*.json` (`docs/REPLY_PROPOSALS.md`, v1 draft), but ships no producer | P4 |
+| Replies from employers update the status | `inbox-sync` (daily, Gmail labels, report, phone alert) | Reads `data/reply-proposals/*.json` (`docs/REPLY_PROPOSALS.md`, v1 draft), but ships no producer Issue drafted 2026-12-01 (inbox mode: classify with the agent, decide in code, reply proposals, to-dos in `agent-inbox`, gestures, undo); build after the maintainers answer the two scope questions, in the suite meanwhile |
 | Rating postings | Per-criterion ratings, `score.py` | Holistic evaluation (0-5); RFC #1356 proposes facts-first scoring | P6 (RFC) |
 | Application tracker | `Applications/` notes, `applications.py` | `data/applications.md`, `status-log.tsv`, `followup-cadence.mjs`; `import-tracker.mjs` imports a CSV | None |
 | Filling application forms | `apply-fill.py`: code fills from stored answers and can submit | `apply` mode: fills in a Playwright browser it launches, never submits | Submit: suite (D1); code-only answers: P8 |
@@ -177,13 +177,13 @@ Each one needs its own upstream re-check first. "Issue" means open an issue befo
 | P9 | Page-fill check for one-page CVs | Issue #8077, PR #8078 | S | Merged 2026-12-01 |
 | P10 | Company signals (legal entity, status, funding from public registers, exact match only) | Issue; compare `company-funded.mjs`, `company-history.mjs` | M | Not started |
 | P11 | Learning from decisions (weight and gate suggestions from outcomes) | After P6 | S-M | Not started |
-| P12 | Bugs found while moving over (so far #7765, #8027, #8029, #8030) | PR | S | Ongoing |
+| P12 | Bugs found while moving over (so far #7765, #8027, #8029, #8030; 2026-12-01: the bundled `gmail` plugin decodes Gmail's already-decoded parts again and breaks every Indeed `jk`, fix on `fix/gmail-decoded-qp`, full suite green but the known local `zh-minimal-template` failure) | PR | S | Ongoing |
 | P13 | **CVs made elsewhere:** add a PDF made outside career-ops (before finding it, or by hand) to a tracker row, so `find.mjs` and the dashboard list it like a generated one (`data/pdf-index.tsv`, `check-output-names.mjs`) | Issue #8065, PR #8066 (`attach-pdf.mjs`) | S | In review |
 | P14 | **Prep plan into the calendar:** `interview/plan` also writes its time blocks as an `.ics` file | Issue #8074, PR #8076 (`plan-ics.mjs`) | S | In review |
 | P15 | **Coding and system-design drills** linked to the target interview, with spaced review: contribute to slothprep (MIT, reads career-ops' interview files), not career-ops, whose core keeps practice apps out | slothprep issue | M | Not started |
 | P16 | **Mail setup guide**, if the maintainers want it upstream; otherwise it stays in the suite (section 2.3) | Docs PR | S | Not started |
-| P17 | **Alert emails with titles:** read title, company, place and the job link per job from Indeed (and LinkedIn) alert emails; today the `gmail` plugin gives them no title, so the title filter drops them all | Issue on the registry `gmail` plugin, or its own plugin | S | Not started |
-| P18 | **ntfy notify plugin:** a `notify` hook that sends a phone alert through ntfy with counts only (no names or content) and a link to the day's report; topic in `.env`, no key, no model | Registry plugin (own repo) | S | Not started |
+| P17 | **Alert emails with titles:** read title, company, place and the job link per job from Indeed (and LinkedIn) alert emails; today the `gmail` plugin gives them no title, so the title filter drops them all | Issue on the registry `gmail` plugin, or its own plugin | S | Built 2026-12-01: `career-ops-plugin-job-alerts` (Indeed + LinkedIn, per-job titles, DMARC for the sender's own domain, 17 tests, registry audit clean); in daily use from `plugins.local`. Registration issue + registry PR drafted (`feature/registry-job-alerts`); waits on the public repo |
+| P18 | **ntfy notify plugin:** a `notify` hook that sends a phone alert through ntfy with counts only (no names or content) and a link to the day's report; topic in `.env`, no key, no model | Registry plugin (own repo) | S | Built 2026-12-01: `career-ops-plugin-ntfy` (7 tests, audit clean, live send checked); in use from `plugins.local`. Registration issue + registry PR drafted (`feature/registry-ntfy`); waits on the public repo |
 
 Dropped: the Obsidian export plugin issue (no Obsidian), the weekly plan skill and the
 "broaden" trigger (no evidence the owner needs them now), the suite bridge and its `ats`
@@ -265,12 +265,12 @@ Done when: a week of daily career-ops scans with nothing found only by job-hunte
 Jobindex and Net-Empregos providers). `portals.yml` carries job-hunter's searches, the PT
 employer boards and a location filter for the home city, the second city and EU-remote roles; the watch list was
 empty. A systemd user timer runs `scan.mjs` daily at 09:00, next to job-hunter's run;
-the first run added 258 offers. Step 3 waits on the owner's Google OAuth client
-([mail-setup.md](mail-setup.md), with `bin/gmail-token` for the token). Found on the way:
+the first run added 258 offers. Step 3 done the same day: the owner's Google OAuth client and
+`bin/gmail-token`, then the `job-alerts` plugin (P17) on the daily timer after the scan. Found on the way:
 - The alerts in the last 30 days came from Indeed (50) and LinkedIn (3). The bundled
   `gmail` plugin works (token, DMARC on forwarded mail) but names leads from the subject;
   these subjects give "Job lead (email)", which the title filter drops, so the alerts
-  give no leads at all. job-hunter's research run keeps reading alerts until P17.
+  give no leads at all; P17 replaced it the same day. job-hunter's research run keeps reading alerts too until the shadow week ends.
 - The registry's maintained `gmail` plugin (luochen211, v1.2.0) already writes reply
   proposals from employer replies with English and Chinese rules: P4 option c exists
   upstream. P4 can add to it (Portuguese and Danish phrases) instead of a new plugin.
@@ -296,8 +296,9 @@ Goal: everything inbox-sync does today (sorting and labels, tracking from replie
 day's to-dos, the phone alert) running on career-ops. Decided 2026-12-01.
 
 1. The mail setup guide (section 2.3): first version done ([mail-setup.md](mail-setup.md)).
-2. P18, the ntfy notify plugin.
-3. P17, alert emails with titles, so job alerts leave job-hunter (closes phase 2 step 3).
+2. P18, the ntfy notify plugin: done 2026-12-01.
+3. P17, alert emails with titles, so job alerts leave job-hunter (closes phase 2 step 3):
+   done 2026-12-01.
 4. P4: the issue upstream, then the inbox mode, built in the suite while waiting. A new
    Gmail token with `gmail.modify` replaces the read-only one.
 5. Shadow week: inbox-sync and the inbox mode both run (the mode only proposes, no labels);

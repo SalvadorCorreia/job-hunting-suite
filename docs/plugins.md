@@ -2,8 +2,7 @@
 
 The career-ops plugins this suite uses or is trying, with what each is for and how to set
 it up. Checked against career-ops v1.41.0's registry (`plugins-registry/`, 14 plugins)
-on 2026-12-01. A verdict is only given once a plugin has run for a while; until then the
-row says "trying" or "not tried".
+on 2026-12-01. A verdict is only given once a plugin has run for a while.
 
 `bin/career-ops plugins.mjs available` lists the registry; `install <id>` installs one at
 the commit the registry pins; `list` shows what is installed and which keys are missing.
@@ -13,8 +12,10 @@ Keys go in `career-data/.env`, settings in `career-data/config/plugins.yml`.
 
 | Plugin | What for | Keys | Setup | Status |
 |---|---|---|---|---|
-| `gmail` (registry, supersedes the bundled one) | Job alert emails from a Gmail label into the pipeline. Optional `replies: true`: employer replies become status proposals you accept in `reply-watch.mjs` | Google OAuth client + refresh token, free | [mail-setup.md](mail-setup.md), parts A to C; `bin/gmail-token` gets the token | Being set up |
-| `linkedin-alerts` | LinkedIn alert emails, tracking links turned into job links | the same three Gmail keys | mail-setup.md, part C3 | Not tried |
+| `job-alerts` (ours; registry listing pending) | Indeed and LinkedIn alert emails, one lead per job with its title, company and place | the Gmail client + refresh token, free | [mail-setup.md](mail-setup.md), parts A to C; `bin/gmail-token` gets the token | In use since 2026-12-01: 38 jobs from a week of alerts, daily with the scan |
+| `ntfy` (ours; registry listing pending) | Phone notifications through ntfy.sh | a topic name you make up, free, no account | mail-setup.md, part C3 | In use since 2026-12-01 |
+| `gmail` (bundled, and a registry successor) | Job links from a Gmail label; the successor can also propose statuses from replies | the same Gmail keys | mail-setup.md | Off: no titles for Indeed or LinkedIn alerts, so the title filter drops them all |
+| `linkedin-alerts` | LinkedIn alert emails | the same Gmail keys | | Not needed: `job-alerts` reads LinkedIn alerts per job |
 
 ## Worth a look
 

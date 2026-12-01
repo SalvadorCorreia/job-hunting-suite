@@ -55,23 +55,31 @@ Do these signed in as the **agent** mailbox.
    app). Allow read access. The script saves `GMAIL_REFRESH_TOKEN` in the same `.env`
    and never prints it.
 
-### C. Turn the plugin on
+### C. Turn the plugins on
 
-1. Install the maintained `gmail` plugin from the registry (it replaces the bundled
-   copy and can also propose status changes from employer replies):
-   `bin/career-ops plugins.mjs install gmail`. Then, in `career-data/config/plugins.yml`:
+1. **Job alerts:** the `job-alerts` plugin reads Indeed and LinkedIn alert emails and
+   adds one lead per job, with its own title, company and place. Until it is in the
+   career-ops registry, copy it from the owner's `career-ops-plugin-job-alerts`
+   repository into `career-data/plugins.local/job-alerts/` (`manifest.json`, `index.mjs`,
+   `_*.mjs`, `skill.md`). After you update those files, run
+   `bin/career-ops plugins.mjs trust job-alerts`, or career-ops refuses to load the
+   changed copy. In `career-data/config/plugins.yml`:
 
    ```yaml
    plugins:
-     gmail: { enabled: true, label: "Job Alerts", days_back: 7 }
+     job-alerts: { enabled: true, label: "Job Alerts", days_back: 7 }
    ```
 
-2. Check it: `bin/career-ops plugins.mjs run gmail --dry-run` lists the leads it would
-   add. Then run it without `--dry-run`, or add it to the daily scan (below).
-3. LinkedIn alerts: the `linkedin-alerts` registry plugin reads the same mailbox with
-   the same three keys and turns LinkedIn's tracking links into job links
-   (`bin/career-ops plugins.mjs install linkedin-alerts`). More plugins:
-   [plugins.md](plugins.md).
+2. Check it: `bin/career-ops plugins.mjs run job-alerts --dry-run` prints how many
+   messages it read, how many jobs it found, and why any message was skipped. Then run
+   it without `--dry-run`, or add it to the daily run (below).
+3. **Phone alerts** (optional): the `ntfy` plugin. Install the ntfy app, subscribe to a
+   topic name nobody will guess, put `NTFY_TOPIC=<name>` in `career-data/.env`, copy
+   the owner's `career-ops-plugin-ntfy` repository into
+   `career-data/plugins.local/ntfy/`, add `ntfy: { enabled: true, title: "career-ops" }`
+   to `plugins.yml`, and test with `bin/career-ops plugins.mjs run ntfy notify "test"`.
+4. The bundled `gmail` plugin can stay off: for these alerts it finds no titles (see
+   Known gaps). More plugins: [plugins.md](plugins.md).
 
 ### D. Every day
 
@@ -83,20 +91,20 @@ service (`~/.config/systemd/user/career-ops-scan.service`) with a timer at 09:00
 Type=oneshot
 WorkingDirectory=/path/to/job-hunting-suite
 ExecStart=/path/to/job-hunting-suite/bin/career-ops scan.mjs
-ExecStart=-/path/to/job-hunting-suite/bin/career-ops plugins.mjs run gmail
+ExecStart=-/path/to/job-hunting-suite/bin/career-ops plugins.mjs run job-alerts
 ```
 
 macOS and Windows: career-ops' `docs/AUTOMATION.md`.
 
 ### Known gaps
 
-- **Alerts with no title in the subject.** The bundled `gmail` plugin names a lead
-  after the email's subject when it reads "Role at Company", and "Job lead (email)"
-  otherwise; then your `portals.yml` title filter applies. Indeed and LinkedIn alert
-  subjects do not read that way, so on 2026-12-01 all 13 alerts of a week (DMARC passed
-  on every forwarded one) gave **no leads at all**. A parser for these alert emails
-  (title, company and place per job, the `jk` id as the link) is planned (suite roadmap
-  P17); until then, keep whatever reads your alerts today.
+- **The bundled `gmail` plugin and alert emails.** It names a lead after the email's
+  subject when it reads "Role at Company", and "Job lead (email)" otherwise; then your
+  `portals.yml` title filter applies. Indeed and LinkedIn alert subjects do not read
+  that way, so on 2026-12-01 all 13 alerts of a week gave it **no leads at all**, and
+  its decoding broke every Indeed job link (fix offered upstream). Use `job-alerts`.
+- **Sponsored Indeed jobs** link through an ad token with no job id, so `job-alerts`
+  counts them in its output instead of adding them.
 - **Token revoked.** If Google revokes the token (password change, six months unused),
   run `bin/gmail-token` again.
 
