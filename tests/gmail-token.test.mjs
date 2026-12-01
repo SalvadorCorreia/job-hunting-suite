@@ -31,3 +31,14 @@ test('setEnvLine appends to a file without a final newline, and to an empty one'
 test('setEnvLine refuses values that could break the file', () => {
   assert.throws(() => setEnvLine('', 'K', 'v\nEVIL=1'));
 });
+
+test('readClientJson reads a Desktop client file and rejects others', async () => {
+  const { readClientJson } = await import('../bin/gmail-token.mjs');
+  assert.deepEqual(readClientJson('{"installed":{"client_id":"a.apps.googleusercontent.com","client_secret":"GOCSPX-x"}}'),
+    { clientId: 'a.apps.googleusercontent.com', clientSecret: 'GOCSPX-x' });
+  assert.throws(() => readClientJson('{"foo":1}'));
+});
+
+test('setEnvLine leaves one line per key when the file has duplicates', () => {
+  assert.equal(setEnvLine('K=a\nB=2\nK=\n', 'K', 'v'), 'K=v\nB=2\n');
+});

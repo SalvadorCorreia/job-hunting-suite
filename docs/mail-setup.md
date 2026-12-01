@@ -90,10 +90,13 @@ macOS and Windows: career-ops' `docs/AUTOMATION.md`.
 
 ### Known gaps
 
-- **Indeed alerts.** The `gmail` plugin keeps every link that is not a tracker, so an
-  Indeed alert adds its search page, legal page and each `rc/clk` link as untitled
-  leads named after the email's subject. A parser for Indeed alert emails (title,
-  company, place, and the `jk` job id as the link) is a planned contribution.
+- **Alerts with no title in the subject.** The bundled `gmail` plugin names a lead
+  after the email's subject when it reads "Role at Company", and "Job lead (email)"
+  otherwise; then your `portals.yml` title filter applies. Indeed and LinkedIn alert
+  subjects do not read that way, so on 2026-12-01 all 13 alerts of a week (DMARC passed
+  on every forwarded one) gave **no leads at all**. A parser for these alert emails
+  (title, company and place per job, the `jk` id as the link) is planned (suite roadmap
+  P17); until then, keep whatever reads your alerts today.
 - **Token revoked.** If Google revokes the token (password change, six months unused),
   run `bin/gmail-token` again.
 

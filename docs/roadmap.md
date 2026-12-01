@@ -182,7 +182,7 @@ Each one needs its own upstream re-check first. "Issue" means open an issue befo
 | P14 | **Prep plan into the calendar:** `interview/plan` also writes its time blocks as an `.ics` file | Issue #8074, PR #8076 (`plan-ics.mjs`) | S | In review |
 | P15 | **Coding and system-design drills** linked to the target interview, with spaced review: contribute to slothprep (MIT, reads career-ops' interview files), not career-ops, whose core keeps practice apps out | slothprep issue | M | Not started |
 | P16 | **Mail setup guide**, if the maintainers want it upstream; otherwise it stays in the suite (section 2.3) | Docs PR | S | Not started |
-| P17 | **Indeed alert emails:** read title, company, place and the `jk` job id from Indeed alert emails, instead of every link becoming an untitled lead | Issue on the registry `gmail` plugin, or its own plugin | S | Not started |
+| P17 | **Alert emails with titles:** read title, company, place and the job link per job from Indeed (and LinkedIn) alert emails; today the `gmail` plugin gives them no title, so the title filter drops them all | Issue on the registry `gmail` plugin, or its own plugin | S | Not started |
 
 Dropped: the Obsidian export plugin issue (no Obsidian), the weekly plan skill and the
 "broaden" trigger (no evidence the owner needs them now), the suite bridge and its `ats`
@@ -266,9 +266,10 @@ employer boards and a location filter for the home city, the second city and EU-
 empty. A systemd user timer runs `scan.mjs` daily at 09:00, next to job-hunter's run;
 the first run added 258 offers. Step 3 waits on the owner's Google OAuth client
 ([mail-setup.md](mail-setup.md), with `bin/gmail-token` for the token). Found on the way:
-- The alerts in the last 30 days came from Indeed (50) and LinkedIn (3). The `gmail`
-  plugin turns an Indeed alert into untitled leads (search page, legal page, `rc/clk`
-  links): an Indeed alert parser is a new contribution (P17).
+- The alerts in the last 30 days came from Indeed (50) and LinkedIn (3). The bundled
+  `gmail` plugin works (token, DMARC on forwarded mail) but names leads from the subject;
+  these subjects give "Job lead (email)", which the title filter drops, so the alerts
+  give no leads at all. job-hunter's research run keeps reading alerts until P17.
 - The registry's maintained `gmail` plugin (luochen211, v1.2.0) already writes reply
   proposals from employer replies with English and Chinese rules: P4 option c exists
   upstream. P4 can add to it (Portuguese and Danish phrases) instead of a new plugin.

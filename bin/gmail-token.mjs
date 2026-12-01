@@ -2,7 +2,9 @@
 // Get a Gmail refresh token for career-ops' gmail plugin (and linkedin-alerts),
 // and save it as GMAIL_REFRESH_TOKEN in <data root>/.env.
 //
-// Usage: bin/gmail-token            (reads GMAIL_CLIENT_ID / GMAIL_CLIENT_SECRET from .env)
+// Usage: bin/gmail-token [client_secret_....json]
+//   With the client JSON Google lets you download, its ID and secret go into .env first;
+//   without it, GMAIL_CLIENT_ID / GMAIL_CLIENT_SECRET must already be in .env.
 //
 // It runs Google's OAuth flow for a "Desktop app" client on your own machine: a
 // one-off listener on 127.0.0.1, PKCE, a state check, and the read-only Gmail
@@ -40,15 +42,37 @@ export function authUrl({ clientId, redirectUri, challenge, state }) {
 export function setEnvLine(text, key, value) {
   if (!/^[A-Za-z0-9._~+/=-]+$/.test(value)) throw new Error(`${key}: unexpected characters in value`);
   const line = `${key}=${value}`;
-  const re = new RegExp(`^\\s*(export\\s+)?${key}\\s*=.*$`, 'm');
-  if (re.test(text)) return text.replace(re, line);
-  return (text && !text.endsWith('\n') ? `${text}\n` : text) + `${line}\n`;
+  // Every existing line for the key goes; the new one takes the first one's place.
+  const re = new RegExp(`^\\s*(export\\s+)?${key}\\s*=.*$`);
+  const lines = text ? text.replace(/\n$/, '').split('\n') : [];
+  const at = lines.findIndex(l => re.test(l));
+  if (at === -1) return [...lines, line].join('\n') + '\n';
+  return lines.map((l, i) => (i === at ? line : l)).filter((l, i) => i === at || !re.test(l)).join('\n') + '\n';
+}
+
+/** Client ID and secret from Google's downloaded client JSON ({"installed": {...}}). */
+export function readClientJson(text) {
+  const data = JSON.parse(text);
+  const c = data.installed || data.web || {};
+  if (!c.client_id || !c.client_secret) throw new Error('not a Google OAuth client file (no installed.client_id / client_secret)');
+  return { clientId: c.client_id, clientSecret: c.client_secret };
 }
 
 async function main() {
   const here = fileURLToPath(new URL('.', import.meta.url));
   const root = execFileSync(join(here, 'data-root'), { encoding: 'utf8' }).trim();
   const envPath = join(root, '.env');
+  const jsonPath = process.argv[2];
+  if (jsonPath) {
+    // The client JSON Google offers to download when it creates a Desktop client.
+    const client = readClientJson(readFileSync(jsonPath, 'utf8'));
+    let t = existsSync(envPath) ? readFileSync(envPath, 'utf8') : '';
+    t = setEnvLine(t, 'GMAIL_CLIENT_ID', client.clientId);
+    t = setEnvLine(t, 'GMAIL_CLIENT_SECRET', client.clientSecret);
+    writeFileSync(envPath, t, { mode: 0o600 });
+    chmodSync(envPath, 0o600);
+    console.log(`Saved the client ID and secret from ${jsonPath} in ${envPath}. You can delete that file now.`);
+  }
   const text = existsSync(envPath) ? readFileSync(envPath, 'utf8') : '';
   const env = parseEnv(text.endsWith('\n') || !text ? text : `${text}\n`);
   const clientId = env.GMAIL_CLIENT_ID, clientSecret = env.GMAIL_CLIENT_SECRET;
