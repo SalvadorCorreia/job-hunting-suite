@@ -5,7 +5,7 @@ Decided by the owner on 2026-11-29. It replaces the migration roadmap of 2026-11
 suite with career-ops underneath. The reasons are in job-hunter's `docs/design/decision.md`, section 0. This file is the
 canonical plan; job-hunter's `docs/roadmap.md` only points here.
 
-Checked against career-ops `main` `81582e0c` (2026-11-29). career-ops merges dozens of PRs
+Checked against career-ops `main` `81582e0c` (2026-11-29); contribution states (sections 4 to 6) updated against `9acc326c` (2026-12-01). career-ops merges dozens of PRs
 a day: re-check every "exists upstream" claim before acting on it.
 
 ## 1. The decision in one paragraph
@@ -45,7 +45,7 @@ flowchart LR
   gmail["gmail, linkedin-alerts"]
   cal["google-calendar,<br>outlook-interviews"]
   p4["P4 mail-sorting plugin"]
-  contrib["P1-P3, P5-P16<br>PRs and plugins"]
+  contrib["P1-P3, P6-P16<br>PRs and plugins"]
   jh["job-hunter and vault<br>until phases 2-5"]
 
   you --> intake --> cvmd --> cv --> apply --> tracker
@@ -125,13 +125,13 @@ No bridge, no vault, no scoring, no scanner of its own.
 | Master CV with everything, tailored by selection | Vault profile notes, rendered by the suite bridge | `cv.md` and `article-digest.md`; `pdf` and `latex` modes select from them | None |
 | Imported facts stay unconfirmed until reviewed | `verified: false` | `career-profile.mjs import --review` keeps each fact's source quote and marks it `verified` only after review | None |
 | Never invent facts | Skill rules | `verify-cv-facts.mjs` checks a generated CV against `cv.md` and `article-digest.md` | None |
-| Hidden facts (`cv_visibility: hide`) | Never exported | Keep them out of `cv.md`. Text in an HTML comment in `cv.md` is never evidence (#7989) | No enforcement in code: P1 |
-| Ask-first facts (`cv_visibility: ask`) | `--approve` in the bridge | A house rule in `modes/_custom.md`, followed by the agent | Not enforced in code: P1 |
+| Hidden facts (`cv_visibility: hide`) | Never exported | Keep them out of `cv.md`. Text in an HTML comment in `cv.md` is never evidence (#7989) | P1 in review: `<!-- visibility: hidden -->` (#8071) |
+| Ask-first facts (`cv_visibility: ask`) | `--approve` in the bridge | A house rule in `modes/_custom.md`, followed by the agent | P1 in review: `<!-- visibility: ask -->` and `--allow-ask=<id>` (#8071) |
 | Import from a CV, LinkedIn export, diplomas | `profile-import` | `intake` mode, `documents/` folder (`.md`, `.txt`, `.tex`, `.pdf`; not `.docx`) | None |
 | Import from GitHub | `profile-import` (GitHub profile) | `expand` mode plus `github-evidence.mjs` (authored PRs and commits, via `gh`); `evidence-freshness.mjs` warns when that scan is old | None |
-| Prompt for other AIs (what ChatGPT, Gemini, ... know about you) | `prompts/ai-profile-export.md` | Nothing. Their answer can already go into `documents/` as a `.md` file for `intake` | P2 |
-| Stars and downloads on the CV, refreshed before sending | `update-metrics.py` | GitHub stars are read by `github-evidence.mjs`, but nothing refreshes a number already written in `cv.md`; store downloads are not read at all | P3 |
-| Find the CV sent to a company | Open the Application folder in the vault | `node find.mjs <company>` gives the tracker row, report and PDF of every CV career-ops generated (`data/pdf-index.tsv`); the dashboard | CVs made elsewhere (before career-ops, or by hand) cannot be added: P13 |
+| Prompt for other AIs (what ChatGPT, Gemini, ... know about you) | `prompts/ai-profile-export.md` | `docs/INTAKE_AI_EXPORT.md` and `documents/ai-export/`, read by `intake` through the review gate (#8069, ours) | None |
+| Stars and downloads on the CV, refreshed before sending | `update-metrics.py` | GitHub stars are read by `github-evidence.mjs`, but nothing refreshes a number already written in `cv.md` | P3 in review: `cv-metrics.mjs` (#8080: GitHub, npm, PyPI, crates.io, Docker Hub; not Google Play) |
+| Find the CV sent to a company | Open the Application folder in the vault | `node find.mjs <company>` gives the tracker row, report and PDF of every CV career-ops generated (`data/pdf-index.tsv`); the dashboard | CVs made elsewhere: P13 in review, `attach-pdf.mjs` (#8066) |
 | Daily scan, sources, dedupe | `research-scan.py`, timer | `scan.mjs`, `portals.yml`, scheduled scans (`docs/AUTOMATION.md`) | Sources: section 5 |
 | Job alert emails into the pipeline | `research-add.py` | `gmail` plugin (leads from a label, DMARC-checked); LinkedIn alert mail drop (`lib/linkedin-mail-drop.mjs`); `linkedin-alerts` registry plugin | Check the alert senders the owner gets (phase 2) |
 | Mail setup (forwarding, agent mailbox, labels) | job-hunter's `docs/email-alerts-setup.md` | The `gmail` plugin documents only its OAuth setup | Guide: suite section 2.3, or P16 |
@@ -139,7 +139,7 @@ No bridge, no vault, no scoring, no scanner of its own.
 | Rating postings | Per-criterion ratings, `score.py` | Holistic evaluation (0-5); RFC #1356 proposes facts-first scoring | P6 (RFC) |
 | Application tracker | `Applications/` notes, `applications.py` | `data/applications.md`, `status-log.tsv`, `followup-cadence.mjs`; `import-tracker.mjs` imports a CSV | None |
 | Filling application forms | `apply-fill.py`: code fills from stored answers and can submit | `apply` mode: fills in a Playwright browser it launches, never submits | Submit: suite (D1); code-only answers: P8 |
-| Interview prep | Not built (research only) | `interview-prep` (company intelligence), `interview/plan` (time-blocked plan from the posting and the date), `interview/practice`, `interview/debrief`, story bank; `google-calendar` and `outlook-interviews` registry plugins read interview dates | Plan into the calendar: P14. Coding and system-design drills: P15 |
+| Interview prep | Not built (research only) | `interview-prep` (company intelligence), `interview/plan` (time-blocked plan from the posting and the date), `interview/practice`, `interview/debrief`, story bank; `google-calendar` and `outlook-interviews` registry plugins read interview dates | Plan into the calendar: P14 in review, `plan-ics.mjs` (#8076). Coding and system-design drills: P15 |
 | Privacy (placeholders instead of personal data) | Designed, not built (job-hunter's `docs/privacy-mode.md`) | `pii-workspace.mjs` (#5714, merged 2026-11-20) | Compare first: P7 |
 | Dashboard | `Home.md` in Obsidian | Dashboard and web UI | None (Obsidian is dropped) |
 
@@ -151,8 +151,8 @@ From job-hunter's `sources/catalogue.json` (19 sources) and this repo's
 | Source | State |
 |---|---|
 | Landing.jobs, ITJobs.pt, Jobindex, The Hub, Arbeitnow, Himalayas, Remotive, RemoteOK, Jobicy, Arbeitsagentur, JobTech (`platsbanken`), Welcome to the Jungle (`wttj`), DEVITjobs family | **In career-ops.** ITJobs.pt (#7687), Jobindex (#7768) and DEVITjobs (#7685) are ours |
-| Company boards on ATSes (our watch list) | career-ops providers plus the employer registry; 9 Portuguese boards in **#8032** (issue #8031), open |
-| Net-Empregos (PT) | **#7828** open, review points answered; proposal #7827 waits on the maintainers' operator check |
+| Company boards on ATSes (our watch list) | career-ops providers plus the employer registry; 9 Portuguese boards are ours (**#8032**, merged 2026-11-30) |
+| Net-Empregos (PT) | **In career-ops** (#7828, ours, merged 2026-11-30); proposal #7827 stays open until the maintainers' operator check |
 | Adzuna (AT, BE, CH, DE, ES, FR, GB, IT, NL, PL) | **Missing.** P5, as a community plugin (it cannot be in core or the registry). No Portuguese market, so low value for the owner; job-hunter never ran it (no key, no PT) |
 | Le Forem (BE, Wallonia) | Missing. Needs a free key since its anonymous quota ran out (2026-11-23). Low value for the owner's home-city-first search; same route as Adzuna if wanted |
 | freehire | Leave to its operator (plugin registration #5286, open) |
@@ -165,21 +165,21 @@ Each one needs its own upstream re-check first. "Issue" means open an issue befo
 
 | # | Contribution | Route | Size | State |
 |---|---|---|---|---|
-| P0 | Open PRs: #8032 employer registry, #7828 Net-Empregos. Merged 2026-11-30: #8027 Rippling URLs, #8029 LaTeX without experience, #8030 fact gate and the skills block | Wait for review; answer points in one sitting | - | Open |
-| P1 | **Fact visibility:** mark a fact in `cv.md` / `career-profile.yml` as hidden (never in a CV) or ask-first (needs an OK per application), enforced by the CV tools and `verify-cv-facts.mjs`, not only by the agent | Issue (data contract is owner-reviewed) | M | Not started |
-| P2 | **Export prompt for other AIs:** a prompt the user pastes into ChatGPT, Gemini or Claude.ai, and an `intake` source kind for its answer, imported unverified through the existing review gate. job-hunter's `prompts/ai-profile-export.md` is the starting text | Issue (new feature) | S | Not started |
-| P3 | **Live metrics:** refresh numbers already in `cv.md` (GitHub stars; store downloads from Google Play, npm, PyPI and similar), rounded down, before a CV is sent; reuse `evidence-freshness.mjs`'s opt-in pattern | Issue | M | Not started |
+| P0 | Fixes and sources. Merged: #7687 ITJobs, #7685 DEVITjobs, #7765 Lever salary, #7768 Jobindex, #7828 Net-Empregos, #8027 Rippling URLs, #8029 LaTeX without experience, #8030 fact gate and the skills block, #8032 employer registry. Proposals #7677 (Jobindex) and #7827 (Net-Empregos) wait on the maintainers' operator check | Answer review points in one sitting | - | Done; proposals open |
+| P1 | **Fact visibility:** mark a fact in `cv.md` / `career-profile.yml` as hidden (never in a CV) or ask-first (needs an OK per application), enforced by the CV tools and `verify-cv-facts.mjs`, not only by the agent | Issue #8070, PR #8071 | M | In review (round 3) |
+| P2 | **Export prompt for other AIs:** a prompt the user pastes into ChatGPT, Gemini or Claude.ai, and an `intake` source kind for its answer, imported unverified through the existing review gate. job-hunter's `prompts/ai-profile-export.md` is the starting text | Issue #8068, PR #8069 | S | Merged 2026-11-30 |
+| P3 | **Live metrics:** refresh numbers already in `cv.md` (GitHub stars; store downloads from Google Play, npm, PyPI and similar), rounded down, before a CV is sent; reuse `evidence-freshness.mjs`'s opt-in pattern | Issue #8079, PR #8080 (`cv-metrics.mjs`; Google Play not covered) | M | In review |
 | P4 | **Mail sorting as a plugin:** turn inbox-sync into a Gmail plugin that sorts application mail and writes `data/reply-proposals/*.json` (#3333). The design and threat model in job-hunter's `docs/design/inbox-sync.md` carry over: mail is untrusted, so the plugin never sends, never deletes without the user's OK, and never passes mail text to a step that runs commands | Issue, then a registry plugin | M-L | Not started |
 | P5 | **Dropped 2026-11-30** (no Portuguese market). Was: **Adzuna** as a community plugin in its own repository (`provider` hook, `requiredEnv` for the user's own free key), on the suite's plugin list with key instructions (rule 7). It cannot be in core or the registry: career-ops retired TheirStack, a keyed cross-source feed with a free tier, under rule 1 (candidates never pay) and rule 5 (aggregation belongs to the project) (`docs/SOURCE_INDEXING_LOG.md`). Adzuna's terms (checked 2026-11-29) allow personal job search; the free key is meant for evaluating the API, with paid plans for higher volumes; every listing shown must be labelled "Adzuna" with a link to Adzuna | Own repo, no issue needed | S | Not started |
 | P6 | **Facts-first scoring:** per-criterion ratings with quotes, total computed in code, unknowns become questions for the employer; our rater fixtures | RFC discussion #1356 (comment drafted in the vault's autorun drafts) | M | Draft |
 | P7 | **Privacy:** study `pii-workspace.mjs` and contribute only what it lacks from job-hunter's `docs/privacy-mode.md` (same-length placeholders, a token map no model task can read, stored form answers that never reach a model) | Issue | M | Not started |
 | P8 | **Code-only form answers:** let `apply` fill fields from stored answers with code, so personal answers never reach the model | Issue; depends on P7 | M | Not started |
-| P9 | Page-fill check for one-page CVs | PR | S | Not started |
+| P9 | Page-fill check for one-page CVs | Issue #8077, PR #8078 | S | Merged 2026-12-01 |
 | P10 | Company signals (legal entity, status, funding from public registers, exact match only) | Issue; compare `company-funded.mjs`, `company-history.mjs` | M | Not started |
 | P11 | Learning from decisions (weight and gate suggestions from outcomes) | After P6 | S-M | Not started |
-| P12 | Bugs found while moving over | PR | S | Ongoing |
-| P13 | **CVs made elsewhere:** add a PDF made outside career-ops (before finding it, or by hand) to a tracker row, so `find.mjs` and the dashboard list it like a generated one (`data/pdf-index.tsv`, `check-output-names.mjs`) | Issue | S | Not started |
-| P14 | **Prep plan into the calendar:** `interview/plan` also writes its time blocks as an `.ics` file | Issue | S | Not started |
+| P12 | Bugs found while moving over (so far #7765, #8027, #8029, #8030) | PR | S | Ongoing |
+| P13 | **CVs made elsewhere:** add a PDF made outside career-ops (before finding it, or by hand) to a tracker row, so `find.mjs` and the dashboard list it like a generated one (`data/pdf-index.tsv`, `check-output-names.mjs`) | Issue #8065, PR #8066 (`attach-pdf.mjs`) | S | In review |
+| P14 | **Prep plan into the calendar:** `interview/plan` also writes its time blocks as an `.ics` file | Issue #8074, PR #8076 (`plan-ics.mjs`) | S | In review |
 | P15 | **Coding and system-design drills** linked to the target interview, with spaced review: contribute to slothprep (MIT, reads career-ops' interview files), not career-ops, whose core keeps practice apps out | slothprep issue | M | Not started |
 | P16 | **Mail setup guide**, if the maintainers want it upstream; otherwise it stays in the suite (section 2.3) | Docs PR | S | Not started |
 
@@ -202,11 +202,13 @@ removed.
    `modes/_profile.md` and `data/career-profile.yml` hold every fact the owner allowed.
    From now on, edit those files only. The vault profile notes are frozen.
 3. Hidden facts (`cv_visibility: hide`) stay out of the data root completely until P1
-   exists.
+   (#8071) is merged; then they can go into `cv.md` under `<!-- visibility: hidden -->`.
 4. Ask-first facts (`cv_visibility: ask`, 5 notes) were not exported, since none had an
    OK. List them for the owner; for each one kept, add it to `cv.md` and a house rule to
-   `modes/_custom.md` ("ask before using X").
-5. Metrics: refresh stars and downloads by hand before sending a CV until P3 exists.
+   `modes/_custom.md` ("ask before using X"). Once P1 is merged, replace each house rule
+   with `<!-- visibility: ask -->`.
+5. Metrics: refresh stars and downloads by hand before sending a CV until P3 (#8080) is
+   merged; then mark them for `cv-metrics.mjs`. Google Play downloads stay manual.
 6. Section order for a student CV (education and projects before experience): a house
    rule in `modes/_custom.md`, which the `pdf` mode reads for section-order preferences.
 
@@ -237,7 +239,9 @@ Done when: a week of daily career-ops scans with nothing found only by job-hunte
    URL, the columns `import-tracker.mjs` reads) and bring them in with it.
 2. Copy each sent CV into `output/` under career-ops' file naming
    (`{NNN}-{company-slug}-cv-{candidate-slug}-{YYYY-MM-DD}.pdf`, `DATA_CONTRACT.md`), with
-   the tracker number the import gave it. Until P13 they are found by file name.
+   the tracker number the import gave it. Until P13 (#8066) is merged they are found by
+   file name; then `attach-pdf.mjs` indexes each one, and `attach-pdf.mjs --missing` lists
+   the rows still without a CV.
 3. Check the statuses and dates against job-hunter's `scripts/applications.py` table.
 4. Apply with career-ops' `apply` mode; the suite's submit step (D1) comes later.
 
@@ -292,8 +296,8 @@ Decided on 2026-11-29:
   house rule each.
 - **D1. Auto-submit** lives in the suite, opt-in and off by default, only if it passes the
   parity gate against career-ops' `apply` (phase 6).
-- Adzuna is kept (P5), as a community plugin on the suite's list. Keyed plugins ship key
-  instructions (rule 7).
+- Keyed plugins ship key instructions (rule 7). Adzuna (P5) was dropped on 2026-11-30:
+  it has no Portuguese market.
 
 Open:
 
