@@ -44,7 +44,7 @@ flowchart LR
   end
   gmail["gmail, linkedin-alerts"]
   cal["google-calendar,<br>outlook-interviews"]
-  p4["P4 mail-sorting plugin"]
+  p4["P4 inbox mode,<br>P18 ntfy alert"]
   contrib["P1-P3, P6-P16<br>PRs and plugins"]
   jh["job-hunter and vault<br>until phases 2-5"]
 
@@ -169,7 +169,7 @@ Each one needs its own upstream re-check first. "Issue" means open an issue befo
 | P1 | **Fact visibility:** mark a fact in `cv.md` / `career-profile.yml` as hidden (never in a CV) or ask-first (needs an OK per application), enforced by the CV tools and `verify-cv-facts.mjs`, not only by the agent | Issue #8070, PR #8071 | M | In review (round 3) |
 | P2 | **Export prompt for other AIs:** a prompt the user pastes into ChatGPT, Gemini or Claude.ai, and an `intake` source kind for its answer, imported unverified through the existing review gate. job-hunter's `prompts/ai-profile-export.md` is the starting text | Issue #8068, PR #8069 | S | Merged 2026-11-30 |
 | P3 | **Live metrics:** refresh numbers already in `cv.md` (GitHub stars; store downloads from Google Play, npm, PyPI and similar), rounded down, before a CV is sent; reuse `evidence-freshness.mjs`'s opt-in pattern | Issue #8079, PR #8080 (`cv-metrics.mjs`; Google Play not covered) | M | In review |
-| P4 | **Mail sorting as a plugin:** turn inbox-sync into a Gmail plugin that sorts application mail and writes `data/reply-proposals/*.json` (#3333). The design and threat model in job-hunter's `docs/design/inbox-sync.md` carry over: mail is untrusted, so the plugin never sends, never deletes without the user's OK, and never passes mail text to a step that runs commands | Issue, then a registry plugin | M-L | Not started. The registry `gmail` plugin (v1.2.0) already proposes statuses from replies with rules; compare it with inbox-sync first |
+| P4 | **Inbox mode** (decided 2026-12-01): port inbox-sync's organization, tracking and to-dos as a career-ops **mode**, not a plugin, because sorting needs a model and plugins are plain code. It reads the agent mailbox through the Gmail API (`gmail.modify`, never `send`), labels and archives, reads the owner's gestures (archive = handled, star = help me), queues deletions for an OK, writes outcomes as reply proposals (`data/reply-proposals/`, confirmed in `reply-watch.mjs`), and writes the day's to-dos (starred, deadlines, open offers, "interview passed, any news?") with asks into `data/agent-inbox.md`; follow-up timing stays with `followup-cadence.mjs`. Works with any agent CLI. Threat model from job-hunter's `docs/design/inbox-sync.md`: mail is untrusted, never sends, never deletes without an OK, never passes mail text to a step that runs commands. Agree the split with the registry `gmail` plugin's reply rules | Issue first; built in the suite meanwhile; if declined, it stays a suite or community mode that only writes proposals | L | Not started |
 | P5 | **Dropped 2026-11-30** (no Portuguese market). Was: **Adzuna** as a community plugin in its own repository (`provider` hook, `requiredEnv` for the user's own free key), on the suite's plugin list with key instructions (rule 7). It cannot be in core or the registry: career-ops retired TheirStack, a keyed cross-source feed with a free tier, under rule 1 (candidates never pay) and rule 5 (aggregation belongs to the project) (`docs/SOURCE_INDEXING_LOG.md`). Adzuna's terms (checked 2026-11-29) allow personal job search; the free key is meant for evaluating the API, with paid plans for higher volumes; every listing shown must be labelled "Adzuna" with a link to Adzuna | Own repo, no issue needed | S | Not started |
 | P6 | **Facts-first scoring:** per-criterion ratings with quotes, total computed in code, unknowns become questions for the employer; our rater fixtures | RFC discussion #1356 (comment drafted in the vault's autorun drafts) | M | Draft |
 | P7 | **Privacy:** study `pii-workspace.mjs` and contribute only what it lacks from job-hunter's `docs/privacy-mode.md` (same-length placeholders, a token map no model task can read, stored form answers that never reach a model) | Issue | M | Not started |
@@ -183,6 +183,7 @@ Each one needs its own upstream re-check first. "Issue" means open an issue befo
 | P15 | **Coding and system-design drills** linked to the target interview, with spaced review: contribute to slothprep (MIT, reads career-ops' interview files), not career-ops, whose core keeps practice apps out | slothprep issue | M | Not started |
 | P16 | **Mail setup guide**, if the maintainers want it upstream; otherwise it stays in the suite (section 2.3) | Docs PR | S | Not started |
 | P17 | **Alert emails with titles:** read title, company, place and the job link per job from Indeed (and LinkedIn) alert emails; today the `gmail` plugin gives them no title, so the title filter drops them all | Issue on the registry `gmail` plugin, or its own plugin | S | Not started |
+| P18 | **ntfy notify plugin:** a `notify` hook that sends a phone alert through ntfy with counts only (no names or content) and a link to the day's report; topic in `.env`, no key, no model | Registry plugin (own repo) | S | Not started |
 
 Dropped: the Obsidian export plugin issue (no Obsidian), the weekly plan skill and the
 "broaden" trigger (no evidence the owner needs them now), the suite bridge and its `ats`
@@ -291,12 +292,21 @@ CV sent for each is in `output/` under its tracker number.
 
 ### Phase 4. Mail
 
-1. Write the mail setup guide (section 2.3) from job-hunter's docs.
-2. Build P4. Until then the daily inbox-sync run stays on, and its outcomes are entered
-   into the career-ops tracker with `set-status.mjs`.
-3. Then stop job-hunter's inbox timer.
+Goal: everything inbox-sync does today (sorting and labels, tracking from replies, the
+day's to-dos, the phone alert) running on career-ops. Decided 2026-12-01.
 
-Done when: an employer reply reaches the career-ops tracker without job-hunter.
+1. The mail setup guide (section 2.3): first version done ([mail-setup.md](mail-setup.md)).
+2. P18, the ntfy notify plugin.
+3. P17, alert emails with titles, so job alerts leave job-hunter (closes phase 2 step 3).
+4. P4: the issue upstream, then the inbox mode, built in the suite while waiting. A new
+   Gmail token with `gmail.modify` replaces the read-only one.
+5. Shadow week: inbox-sync and the inbox mode both run (the mode only proposes, no labels);
+   compare their sorting of the same mail.
+6. Then stop job-hunter's inbox timer. Until then inbox-sync stays on, and its outcomes
+   are entered into the career-ops tracker with `set-status.mjs`.
+
+Done when: a week of the inbox mode sorts the mail as inbox-sync did, a reply reaches the
+career-ops tracker, and the to-dos and the phone alert arrive, all without job-hunter.
 
 ### Phase 5. Retire job-hunter and the vault
 
