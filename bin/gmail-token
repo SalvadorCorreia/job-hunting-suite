@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Get a Gmail refresh token for the gmail plugin; see bin/gmail-token.mjs.
+exec node "$(dirname "${BASH_SOURCE[0]}")/gmail-token.mjs" "$@"

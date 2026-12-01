@@ -21,8 +21,10 @@ Everything else, including features career-ops lacks, is contributed to career-o
 itself, as PRs or registry plugins. The plan and the list of contributions:
 [`docs/roadmap.md`](docs/roadmap.md).
 
-**Status (2026-11-29):** moving over from the owner's earlier tool (job-hunter, an
-Obsidian vault). Items 2 to 4 are planned, not built; roadmap phases 1 to 6 say when.
+**Status (2026-12-01):** moving over from the owner's earlier tool (job-hunter, an
+Obsidian vault). Item 1 works; items 2 and 3 have a first version
+([`docs/plugins.md`](docs/plugins.md), [`docs/mail-setup.md`](docs/mail-setup.md));
+item 4 is planned (roadmap phase 6).
 The vault bridge below is used once more for the move and then removed.
 
 ## Layout
@@ -31,6 +33,9 @@ The vault bridge below is used once more for the move and then removed.
 |---|---|
 | `vendor/career-ops` | career-ops, a git submodule pinned to a release tag |
 | `bin/career-ops` | runs a career-ops script or npm command with your data root |
+| `bin/gmail-token` | gets the Gmail refresh token for the `gmail` plugin ([`docs/mail-setup.md`](docs/mail-setup.md)) |
+| `docs/plugins.md` | the curated plugin list |
+| `docs/mail-setup.md` | mail setup: forwarding, labels, the Gmail key, the daily run |
 | `bin/data-root` | prints the data root: `$CAREER_OPS_ROOT`, `data_root` in the config, or `<vault>/.career-ops` (moves to `career-data/` in roadmap phase 1) |
 | `docs/roadmap.md` | the plan: what career-ops covers, missing sources, contributions, phases |
 | `docs/sources-inventory.md` | research on European job sources for career-ops providers |

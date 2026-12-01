@@ -1,9 +1,107 @@
-# Mail: how it works today, and how it moves to career-ops
+# Mail setup
 
-Written 2026-11-30 to decide roadmap phases 2 and 4. It explains the owner's current
-setup in general terms (no addresses), what career-ops already offers, and the open
-design choices. Once decided, it becomes the shareable mail setup guide (roadmap
-section 2.3).
+Job alert emails into career-ops, read by code from a mailbox used only for this. Part 1
+is the setup, step by step. Parts 2 onwards explain the owner's earlier setup and the open
+design choices for sorting employer replies (roadmap phase 4).
+
+## Set it up
+
+About 20 minutes, once. You need a Gmail account for your job search (your main
+mailbox) and a second, new Gmail account that only automation reads (the agent mailbox).
+Nothing here can send mail: the token is read-only.
+
+### A. Mailboxes and filters
+
+1. Create the agent mailbox: a new Gmail account. Use it for nothing else.
+2. In your **main** mailbox, Settings → Forwarding and POP/IMAP → Add a forwarding
+   address → the agent mailbox. Confirm the code Google sends there. Leave forwarding
+   itself off; filters do the forwarding.
+3. Still in the main mailbox, create two filters (Settings → Filters → Create a new
+   filter), each with **Forward it to** the agent mailbox:
+   - `to:(you+jobs@example.com)`: everything sent to your plus-address (your own address with `+jobs`). Use that
+     address on application forms, so employer replies reach the agent mailbox too.
+   - `from:(jobalert.indeed.com OR jobs-noreply@linkedin.com)`: the job alerts. Add <!-- privacy-check: allow (public alert sender) -->
+     the alert senders you use. The plugin skips mail that fails DMARC; a forward keeps
+     the sender's DKIM signature, so alerts should pass. If the dry run in part C
+     reports "skipping spoofed/unauthenticated email", forward from that sender
+     another way.
+4. In the **agent** mailbox, one filter: the same `from:(...)` → **Skip the inbox** and
+   **Apply the label** `Job Alerts` (create it).
+5. Create your job alerts on the boards (Indeed, LinkedIn, ...) with your main address.
+
+### B. A read-only key for the agent mailbox
+
+Do these signed in as the **agent** mailbox.
+
+1. Open <https://console.cloud.google.com>, create a project (any name).
+2. APIs & Services → Library → **Gmail API** → Enable.
+3. Google Auth Platform → Get started. App name: anything. Audience: **External**.
+   Your contact address: the agent mailbox.
+4. Audience → **Publish app** (status "In production"). Do not skip this: while the
+   app is in "Testing", Google expires the refresh token after 7 days and the alerts
+   stop arriving. You do not need Google's verification for your own use (it is capped
+   at 100 users); you only see a warning screen once, in step 7.
+5. Clients → Create client → Application type **Desktop app** → Create. Copy the
+   client ID and the client secret.
+6. Put them in `career-data/.env` (it is git-ignored; keep it to yourself):
+
+   ```sh
+   GMAIL_CLIENT_ID=....apps.googleusercontent.com
+   GMAIL_CLIENT_SECRET=...
+   ```
+
+7. Run `bin/gmail-token`. Open the link it prints in a browser signed in to the agent
+   mailbox. Google shows "Google hasn't verified this app": Advanced → Go to (your
+   app). Allow read access. The script saves `GMAIL_REFRESH_TOKEN` in the same `.env`
+   and never prints it.
+
+### C. Turn the plugin on
+
+1. Install the maintained `gmail` plugin from the registry (it replaces the bundled
+   copy and can also propose status changes from employer replies):
+   `bin/career-ops plugins.mjs install gmail`. Then, in `career-data/config/plugins.yml`:
+
+   ```yaml
+   plugins:
+     gmail: { enabled: true, label: "Job Alerts", days_back: 7 }
+   ```
+
+2. Check it: `bin/career-ops plugins.mjs run gmail --dry-run` lists the leads it would
+   add. Then run it without `--dry-run`, or add it to the daily scan (below).
+3. LinkedIn alerts: the `linkedin-alerts` registry plugin reads the same mailbox with
+   the same three keys and turns LinkedIn's tracking links into job links
+   (`bin/career-ops plugins.mjs install linkedin-alerts`). More plugins:
+   [plugins.md](plugins.md).
+
+### D. Every day
+
+`scan.mjs` does not run ingest plugins, so schedule both. On Linux, a systemd user
+service (`~/.config/systemd/user/career-ops-scan.service`) with a timer at 09:00:
+
+```ini
+[Service]
+Type=oneshot
+WorkingDirectory=/path/to/job-hunting-suite
+ExecStart=/path/to/job-hunting-suite/bin/career-ops scan.mjs
+ExecStart=-/path/to/job-hunting-suite/bin/career-ops plugins.mjs run gmail
+```
+
+macOS and Windows: career-ops' `docs/AUTOMATION.md`.
+
+### Known gaps
+
+- **Indeed alerts.** The `gmail` plugin keeps every link that is not a tracker, so an
+  Indeed alert adds its search page, legal page and each `rc/clk` link as untitled
+  leads named after the email's subject. A parser for Indeed alert emails (title,
+  company, place, and the `jk` job id as the link) is a planned contribution.
+- **Token revoked.** If Google revokes the token (password change, six months unused),
+  run `bin/gmail-token` again.
+
+---
+
+The rest of this file was written on 2026-11-30 to decide roadmap phases 2 and 4: the
+owner's earlier setup in general terms (no addresses), what career-ops offers, and the
+open design choices.
 
 ## 1. Today (job-hunter)
 
