@@ -202,8 +202,8 @@ flowchart LR
    - **c. A code-only plugin** with rules for the obvious cases (calendar invites,
      known ATS senders, "unfortunately") and everything else to "needs review". Works
      for anyone, catches less.
-   Recommendation: start with **a** (nothing breaks, phase 4 can finish soon), and
-   offer **b** upstream once it has run for a few weeks.
+   **Decided 2026-12-01: b**, built in the suite while the upstream issue is open (roadmap
+   P4), with the phone alert as its own ntfy plugin (P18).
 2. **One way into Gmail or two.** Claude's connector needs no setup but only works in
    Claude; the Gmail API needs the OAuth setup once but works for any tool. The `gmail`
    plugin needs the API either way. Labelling mail (P4) needs a wider scope than reading
