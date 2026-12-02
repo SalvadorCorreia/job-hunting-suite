@@ -2,7 +2,7 @@
 # Install or update a career-ops plugin that is not (yet) in the registry, from its git
 # repository, into <data root>/plugins.local/<id>/, then trust that copy.
 # Usage: bin/local-plugin <id> <git url> [ref]
-#   e.g. bin/local-plugin ntfy https://github.com/<owner>/career-ops-plugin-ntfy
+#   e.g. bin/local-plugin ntfy https://github.com/SalvadorCorreia/career-ops-plugin-ntfy
 # Read the plugin's code before you trust it: it runs with your keys.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

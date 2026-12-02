@@ -15,19 +15,30 @@ class PrivacyCheck(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.dir)
 
-    def run_check(self, files, terms=None, staged=False):
+    def run_check(self, files, terms=None, staged=False, public=None):
         for name, text in files.items():
             path = os.path.join(self.repo, name)
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w") as f:
                 f.write(text)
         subprocess.run(["git", "-C", self.repo, "add", "-A"], check=True)
-        env = dict(os.environ, SUITE_PRIVATE_TERMS=self.terms)
+        env = dict(os.environ, SUITE_PRIVATE_TERMS=self.terms,
+                   SUITE_PUBLIC_STRINGS=os.path.join(self.dir, "public"))
+        if public is not None:
+            with open(env["SUITE_PUBLIC_STRINGS"], "w") as f:
+                f.write("\n".join(public))
         if terms is not None:
             with open(self.terms, "w") as f:
                 f.write("\n".join(terms))
         args = [sys.executable, os.path.abspath(SCRIPT)] + (["--staged"] if staged else [])
         return subprocess.run(args, cwd=self.repo, env=env, capture_output=True, text=True)
+
+    def test_public_string_hides_only_its_own_match(self):
+        files = {"a.md": "clone github.com/JaneDoe/tool\n", "b.md": "written by JaneDoe\n"}
+        r = self.run_check(files, terms=["Doe"], public=["github.com/JaneDoe/"])
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("a.md", r.stdout)
+        self.assertIn("b.md:1: private term", r.stdout)
 
     def test_clean_repo_passes(self):
         r = self.run_check({"a.md": "nothing personal, see user@example.com"})

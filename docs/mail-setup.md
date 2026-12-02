@@ -59,11 +59,10 @@ Do these signed in as the **agent** mailbox.
 
 1. **Job alerts:** the `job-alerts` plugin reads Indeed and LinkedIn alert emails and
    adds one lead per job, with its own title, company and place. Until it is in the
-   career-ops registry, install it from its repository (`<repo URL>`: the one linked
-   in registry PR #8238):
+   career-ops registry, install it from its repository:
 
    ```sh
-   bin/local-plugin job-alerts <repo URL>
+   bin/local-plugin job-alerts https://github.com/SalvadorCorreia/career-ops-plugin-job-alerts
    ```
 
    Run the same command to update it; it copies only the plugin's files into
@@ -80,7 +79,7 @@ Do these signed in as the **agent** mailbox.
    it without `--dry-run`, or add it to the daily run (below).
 3. **Phone alerts** (optional): the `ntfy` plugin. Install the ntfy app, subscribe to a
    topic name nobody will guess, put `NTFY_TOPIC=<name>` in `career-data/.env`, run
-   `bin/local-plugin ntfy <repo URL>` (the repository linked in registry PR #8240), add
+   `bin/local-plugin ntfy https://github.com/SalvadorCorreia/career-ops-plugin-ntfy`, add
    `ntfy: { enabled: true, title: "career-ops" }` to `plugins.yml`, and test with `bin/career-ops plugins.mjs run ntfy notify "test"`.
 4. The bundled `gmail` plugin can stay off: for these alerts it finds no titles (see
    Known gaps). More plugins: [plugins.md](plugins.md).

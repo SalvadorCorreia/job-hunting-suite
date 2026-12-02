@@ -10,6 +10,10 @@ Two layers:
 
 Usage: scripts/privacy-check.py [--staged]
 A line can opt out of the generic patterns with the marker `privacy-check: allow`.
+Strings that contain a private term but are public on purpose (such as the
+owner's GitHub URL prefix) go one per line in
+~/.config/job-hunting-suite/public-strings; each is blanked out of a line before
+the private terms are checked, so the term still fails anywhere else.
 """
 import os, re, subprocess, sys
 
@@ -25,6 +29,14 @@ SKIP_DIRS = ("vendor/",)
 def private_terms():
     path = os.path.expanduser(os.environ.get(
         "SUITE_PRIVATE_TERMS", "~/.config/job-hunting-suite/private-terms"))
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        return [t.strip() for t in f if t.strip() and not t.startswith("#")]
+
+def public_strings():
+    path = os.path.expanduser(os.environ.get(
+        "SUITE_PUBLIC_STRINGS", "~/.config/job-hunting-suite/public-strings"))
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8") as f:
@@ -61,13 +73,17 @@ def main():
     staged = "--staged" in sys.argv
     terms = private_terms()
     term_res = [re.compile(re.escape(t), re.I) for t in terms]
+    public_res = [re.compile(re.escape(t), re.I) for t in public_strings()]
     problems = []
     for name, text in files_and_text(staged).items():  # text: [(line number, line)]
         if name.startswith(SKIP_DIRS):
             continue
         for i, line in text:
+            checked = line
+            for rx in public_res:
+                checked = rx.sub(" ", checked)
             for rx in term_res:
-                if rx.search(line):
+                if rx.search(checked):
                     problems.append(f"{name}:{i}: private term")  # never print the term itself
             if "privacy-check: allow" in line:
                 continue
