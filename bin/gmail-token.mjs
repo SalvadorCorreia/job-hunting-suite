@@ -9,7 +9,7 @@
 // It runs Google's OAuth flow for a "Desktop app" client on your own machine: a
 // one-off listener on 127.0.0.1, PKCE, a state check, and the read-only Gmail
 // scope. The token is written to .env (mode 600) and never printed.
-// Setup steps: docs/mail-setup.md.
+// Setup steps: docs/setup/05-mail.md.
 
 import { createHash, randomBytes } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -77,7 +77,7 @@ async function main() {
   const env = parseEnv(text.endsWith('\n') || !text ? text : `${text}\n`);
   const clientId = env.GMAIL_CLIENT_ID, clientSecret = env.GMAIL_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
-    console.error(`Put GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET in ${envPath} first (docs/mail-setup.md).`);
+    console.error(`Put GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET in ${envPath} first (docs/setup/05-mail.md).`);
     process.exit(2);
   }
   const { verifier, challenge } = pkce();

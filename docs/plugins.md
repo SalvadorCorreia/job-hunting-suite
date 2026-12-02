@@ -12,9 +12,9 @@ Keys go in `career-data/.env`, settings in `career-data/config/plugins.yml`.
 
 | Plugin | What for | Keys | Setup | Status |
 |---|---|---|---|---|
-| `job-alerts` (ours; registry listing pending) | Indeed and LinkedIn alert emails, one lead per job with its title, company and place | the Gmail client + refresh token, free | [mail-setup.md](mail-setup.md), parts A to C; `bin/gmail-token` gets the token | In use since 2026-12-01: 38 jobs from a week of alerts, daily with the scan |
-| `ntfy` (ours; registry listing pending) | Phone notifications through ntfy.sh | a topic name you make up, free, no account | mail-setup.md, part C3 | In use since 2026-12-01 |
-| `gmail` (bundled, and a registry successor) | Job links from a Gmail label; the successor can also propose statuses from replies | the same Gmail keys | mail-setup.md | Off: no titles for Indeed or LinkedIn alerts, so the title filter drops them all |
+| `job-alerts` (ours; registry PR #8238; `bin/local-plugin job-alerts https://github.com/SalvadorCorreia/career-ops-plugin-job-alerts`) | Indeed and LinkedIn alert emails, one lead per job with its title, company and place | the Gmail client + refresh token, free | [setup/05-mail.md](setup/05-mail.md), parts A to C; `bin/gmail-token` gets the token | In use since 2026-12-01: 38 jobs from a week of alerts, daily with the scan |
+| `ntfy` (ours; registry PR #8240; `bin/local-plugin ntfy https://github.com/SalvadorCorreia/career-ops-plugin-ntfy`) | Phone notifications through ntfy.sh | a topic name you make up, free, no account | setup/05-mail.md, part C3 | In use since 2026-12-01 |
+| `gmail` (bundled, and a registry successor) | Job links from a Gmail label; the successor can also propose statuses from replies | the same Gmail keys | [setup/05-mail.md](setup/05-mail.md) | Off: no titles for Indeed or LinkedIn alerts, so the title filter drops them all |
 | `linkedin-alerts` | LinkedIn alert emails | the same Gmail keys | | Not needed: `job-alerts` reads LinkedIn alerts per job |
 
 ## Worth a look

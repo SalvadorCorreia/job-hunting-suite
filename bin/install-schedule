@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Install the daily runs as systemd user timers (Linux). macOS and Windows:
+# vendor/career-ops/docs/AUTOMATION.md.
+#
+# Usage: bin/install-schedule [--scan HH:MM] [--mailbox HH:MM] [--no-mailbox] [--remove]
+#   scan     career-ops scan.mjs, then the job-alerts plugin if it is installed (no tokens)
+#   mailbox  bin/mailbox-run: sorts application mail with your AI CLI (uses tokens)
+# Defaults: scan 09:00, mailbox 09:10. Missed runs catch up after the laptop wakes.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+scan_at=09:00 mail_at=09:10 mailbox=true remove=false
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --scan) scan_at="$2"; shift 2 ;;
+    --mailbox) mail_at="$2"; shift 2 ;;
+    --no-mailbox) mailbox=false; shift ;;
+    --remove) remove=true; shift ;;
+    *) echo "usage: bin/install-schedule [--scan HH:MM] [--mailbox HH:MM] [--no-mailbox] [--remove]" >&2; exit 2 ;;
+  esac
+done
+for t in "$scan_at" "$mail_at"; do
+  [[ "$t" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || { echo "not a time: $t" >&2; exit 2; }
+done
+
+if $remove; then
+  for u in career-ops-scan career-ops-mailbox; do
+    systemctl --user disable --now "$u.timer" 2>/dev/null || true
+    rm -f "$units/$u.timer" "$units/$u.service"
+  done
+  systemctl --user daemon-reload
+  echo "Removed the career-ops timers."
+  exit 0
+fi
+
+mkdir -p "$units"
+root="$("$here/bin/data-root")"
+alerts=""
+[[ -d "$root/plugins.local/job-alerts" ]] && alerts="ExecStart=-$here/bin/career-ops plugins.mjs run job-alerts"
+
+cat >"$units/career-ops-scan.service" <<EOF
+[Unit]
+Description=career-ops: daily job scan (job-hunting-suite, no tokens)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=$here
+Environment=PATH=$PATH
+ExecStart=$here/bin/career-ops scan.mjs
+$alerts
+Nice=10
+EOF
+cat >"$units/career-ops-scan.timer" <<EOF
+[Unit]
+Description=career-ops: daily job scan at $scan_at
+
+[Timer]
+OnCalendar=*-*-* $scan_at:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target
+EOF
+enable=(career-ops-scan.timer)
+
+if $mailbox; then
+  cat >"$units/career-ops-mailbox.service" <<EOF
+[Unit]
+Description=career-ops: sort application mail (job-hunting-suite, uses tokens)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=$here
+Environment=PATH=$PATH
+ExecStart=$here/bin/mailbox-run
+EOF
+  cat >"$units/career-ops-mailbox.timer" <<EOF
+[Unit]
+Description=career-ops: sort application mail at $mail_at
+
+[Timer]
+OnCalendar=*-*-* $mail_at:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target
+EOF
+  enable+=(career-ops-mailbox.timer)
+fi
+
+systemctl --user daemon-reload
+systemctl --user enable --now "${enable[@]}"
+systemctl --user list-timers "${enable[@]}" --no-pager
+echo "To run while you are logged out: loginctl enable-linger $USER"

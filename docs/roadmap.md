@@ -102,7 +102,7 @@ No bridge, no vault, no scoring, no scanner of its own.
 
 1. **Upstream first.** Anything worth keeping is a career-ops PR or a registry plugin; the
    suite holds only section 2.
-2. **job-hunter is not maintained, only kept alive until replaced.** Its daily research
+2. **job-hunter is retired (2026-12-02); nothing runs from it.** It was kept alive until replaced: Its daily research
    and inbox runs are the only things reading job alerts and employer replies until
    phases 2 and 4 replace them, so a bug there that could lose a reply is fixed. Nothing
    else is changed. Once both runs are replaced, the repo is archived and never touched.
@@ -275,6 +275,14 @@ the first run added 258 offers. Step 3 done the same day: the owner's Google OAu
   proposals from employer replies with English and Chinese rules: P4 option c exists
   upstream. P4 can add to it (Portuguese and Danish phrases) instead of a new plugin.
 
+**Done 2026-12-02 (cut over early, owner's call).** One last `bin/shadow-run`: every
+source job-hunter read is in career-ops' daily scan except **freehire** (488 titles,
+many home-city security roles). It is an aggregator, so not a core provider; its operator's
+plugin (#5286) is the route, on the plugin list once it can be installed. The 41
+best-scored open Position notes (job-hunter fit 78+/100, with a link) were carried into
+`data/pipeline.md`; the rest stay in the archive. job-hunter's research timer is off;
+`bin/install-schedule` runs the scan and the alerts. `bin/shadow-run` was removed.
+
 ### Phase 3. Applications into career-ops
 
 1. Export the 56 Application notes to CSV (company, role, date applied, status, posting
@@ -289,6 +297,13 @@ the first run added 258 offers. Step 3 done the same day: the owner's Google OAu
 
 Done when: every application is in the tracker with the same status and date, and the
 CV sent for each is in `output/` under its tracker number.
+
+**Done 2026-12-02.** 57 Application notes: 56 imported with `import-tracker.mjs` (after
+`merge-tracker.mjs --backfill-urls`, so the posting links are kept), the Olisipo one
+matched tracker #2 and was set to Applied. Statuses match `applications.py` (24 applied,
+8 rejected, 3 interviewing; withdrawn became Discarded, drafts Evaluated). The 55 sent
+CVs are in `output/` under their tracker numbers; `attach-pdf.mjs` indexes them once a
+release has it.
 
 ### Phase 4. Mail
 
@@ -310,6 +325,14 @@ day's to-dos, the phone alert) running on career-ops. Decided 2026-12-01.
 Done when: a week of the inbox mode sorts the mail as inbox-sync did, a reply reaches the
 career-ops tracker, and the to-dos and the phone alert arrive, all without job-hunter.
 
+**Cut over 2026-12-02 (owner's call, no shadow week).** `bin/mailbox-run` runs the
+`mailbox` mode from the PR #8303 branch (`mailbox_checkout:` in the suite config) daily
+at 09:10 with a standing yes to label changes only; first run sorted 16 threads and sent
+the ntfy alert. job-hunter's inbox timer is off. Found on the first run: the reader
+model returned `null` fields and a fenced array once (the runner's reader prompt now
+forbids both; `mailbox.mjs` could also accept them, a possible follow-up on #8303), and
+a forwarded rejection matched no tracker row (to check).
+
 ### Phase 5. Retire job-hunter and the vault
 
 1. Archive: a dated `.tgz` of the vault and `.job-hunter/` state, and a git tag on
@@ -320,6 +343,10 @@ career-ops tracker, and the to-dos and the phone alert arrive, all without job-h
    (read-only), and remove its systemd timers.
 
 Done when: nothing runs from job-hunter and the owner has signed off on the deletion.
+
+**2026-12-02:** vault archive made (in `career-data/backups/`, every
+file checked), job-hunter tagged `retired-2026-12-02`, the PR drafts copied to
+`career-data/drafts/`, suite config cleaned. Waiting on the owner's OK for step 3.
 
 ### Phase 6. Auto-apply in the suite (D1)
 

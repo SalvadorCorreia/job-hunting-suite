@@ -2,10 +2,12 @@
 # Open your AI CLI in the pinned career-ops, reading and writing your data root.
 # Usage: bin/agent [cli and args...]   default: claude
 #   e.g. bin/agent            bin/agent codex
+# CAREER_OPS_CHECKOUT=<dir> opens another career-ops checkout instead of the pinned one
+# (a PR branch you are trying, for instance).
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CAREER_OPS_ROOT="$("$here/bin/data-root")"
 export CAREER_OPS_ROOT
-cd "$here/vendor/career-ops"
+cd "${CAREER_OPS_CHECKOUT:-$here/vendor/career-ops}"
 [[ $# -gt 0 ]] || set -- claude
 exec "$@"
