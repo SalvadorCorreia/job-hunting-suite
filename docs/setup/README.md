@@ -14,6 +14,7 @@ Only 1 to 3 are needed to start; the rest add automation one piece at a time.
 | 7 | [Apply and track](07-apply-and-track.md) | per job | forms filled (you press Submit), the tracker, follow-ups |
 | 8 | [Interviews](08-interviews.md) | per interview | company research, a prep plan, practice and debriefs |
 | 9 | [Keep it running](09-maintain.md) | monthly | updates, backups, privacy |
+| 10 | [Auto-apply](10-auto-apply.md) | 15 min, optional | forms filled from stored answers; sent only if you turn it on (in testing) |
 
 Plugins used along the way: [`../plugins.md`](../plugins.md).
 

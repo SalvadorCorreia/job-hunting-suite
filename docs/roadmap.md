@@ -363,6 +363,16 @@ file checked), job-hunter tagged `retired-2026-12-02`, the PR drafts copied to
 Done when: the parity gate passes and three real applications are sent end to end and
 recorded in the tracker.
 
+Progress (2026-12-02): step 1 done. `bin/apply` with `scripts/applylib.py` (the
+decisions unchanged from job-hunter) reads tracker rows in state Evaluated, takes the
+CV only from the PDF cell or `data/pdf-index.tsv` (kind `cv`), and records a confirmed
+send with `set-status.mjs --row N applied --expect-status evaluated`. `--submit` needs
+`auto_apply: true` in the suite config. Guide: `docs/setup/10-auto-apply.md`. Tests: 30
+unit tests, 13 browser tests on local pages against a throwaway data root. A read-only
+scan of real rows found one flaw inherited from job-hunter: Greenhouse's hidden
+react-select inputs were read as fields. Fixed, with a test. Next: the parity gate
+(step 2).
+
 ## 8. Owner decisions
 
 Decided on 2026-11-29:

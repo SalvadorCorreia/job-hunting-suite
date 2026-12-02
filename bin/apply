@@ -1,0 +1,444 @@
+#!/usr/bin/env python3
+"""Fill and send application forms with code, from career-ops' tracker. Opt-in.
+
+Takes tracker rows (data/applications.md #) in state Evaluated, opens each row's
+URL, fills the form from data/application-answers.md and uploads the row's CV
+(the tracker's PDF cell, else data/pdf-index.tsv, kind cv; never guessed).
+A confirmed send is recorded with career-ops' set-status.mjs: Applied.
+
+Each row ends in one outcome, printed one per line:
+  applied       a confirmation page was seen; the tracker row is now Applied
+  filled        filled but not sent (no --submit)
+  scanned       read only (--scan): what the form asks and what is unanswered
+  needs_answer  a required question has no answer; nothing was sent
+  captcha       a captcha is showing; pass --wait-captcha to solve it yourself
+  login         the page wants a sign-in; nothing was entered
+  no_form       no application form found; use career-ops' apply mode
+  no_cv         the row has no CV PDF; build it first (career-ops pdf mode)
+  dead          the page says the job has ended
+  verify_email  the site emailed a link that finishes the application; not recorded
+  unclear       submitted, but no confirmation seen; never retried automatically
+  skipped       the row is not in state Evaluated
+
+It stops rather than guesses, never enters a password, never tries to get past
+a captcha or bot check, and uses its own browser profile, not yours.
+
+Sending is off by default: --submit also needs `auto_apply: true` in
+~/.config/job-hunting-suite/config.yaml. Setup: docs/setup/10-auto-apply.md.
+
+  bin/apply --login https://site/          # sign in by hand, once per site
+  bin/apply --scan 12 14                   # what would be entered, nothing typed
+  bin/apply 12                             # fill, screenshot, do not send
+  bin/apply --submit --wait-captcha 120 12
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+SUITE = Path(__file__).resolve().parent.parent
+DATA_HOME = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+VENV_PY = DATA_HOME / "job-hunting-suite/venv/bin/python"
+try:
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    if VENV_PY.exists() and Path(sys.executable) != VENV_PY:
+        os.execv(str(VENV_PY), [str(VENV_PY), *sys.argv])
+    sys.exit("Playwright is missing. Run scripts/install-apply.sh once.")
+
+sys.path.insert(0, str(SUITE / "scripts"))
+from applylib import find_cv, link_url, load_answers, plan, read_tracker  # noqa: E402
+
+CONFIG = Path(os.environ.get("JOB_HUNTING_SUITE_CONFIG") or CONFIG_HOME / "job-hunting-suite/config.yaml")
+PROFILE = Path(os.environ.get("JOB_HUNTING_SUITE_APPLY_PROFILE") or CONFIG_HOME / "job-hunting-suite/apply-profile")
+ANSWERS = "data/application-answers.md"
+
+# Where the form lives for systems with a known layout; anything else uses the apply button.
+FORM_PATHS = [
+    (r"careers-page\.com", r"/job/[^/]+/?$", "/apply"),
+    (r"jobs\.personio\.", r"/job/\d+/?$", "/apply"),
+    (r"catsone\.com", r"/jobs/[^/]+/?$", "/apply"),
+    (r"jobs\.lever\.co", r"/[0-9a-f-]{36}/?$", "/apply"),
+    (r"breezy\.hr", r"/p/[^/]+/?$", "/apply"),
+]
+REJECT = re.compile(r"^\s*((reject|rejeitar|recusar|decline|deny)\b.{0,40}|only (necessary|essential).{0,20}"
+                    r"|apenas (necess[aá]rios|essenciais).{0,20})$", re.I)
+# Never a "sign in with" route: those would act on the user's accounts.
+APPLY = re.compile(r"^(?!.*(linkedin|google|indeed|facebook|sign in|log ?in|iniciar sess))\s*(apply\b.{0,25}"
+                   r"|aplicar\b.{0,25}|candidat(ar|e|a)[\w -]{0,30}|submete[\w ]*candidatura|i.?m interested|enviar candidatura)\s*$", re.I)
+HERE = re.compile(r"^\s*(here|aqui)\s*[.!]?\s*$", re.I)
+SUBMIT = re.compile(r"^\s*(submit|send|apply|enviar|submeter|candidatar)[\w !-]*$", re.I)
+NEXT = re.compile(r"^\s*(next|continue|seguinte|continuar|pr[oó]ximo)\s*$", re.I)
+CONFIRMED = re.compile(
+    r"thank(s| you)[\w ,!-]*(appl|interest|submit)|application (was |has been )?(successfully )?(submitted|received|sent)"
+    r"|we have received your application|your application was|obrigad[oa] pela (sua|tua) candidatura"
+    r"|candidatura (foi )?(recebida|enviada|submetida)|cv enviado|congrats on launching", re.I)
+VERIFY = re.compile(r"email_verification_needed|verifi(que|y) (o seu |your )?e-?mail|check your e-?mail to", re.I)
+DEAD = re.compile(r"no longer (active|available|accepting)|j[aá] n[aã]o est[aá] activa|candidaturas j[aá] terminaram"
+                  r"|applications? (have|has) (ended|closed)|position has been filled|page you requested was not found|doesn.t exist anymore"
+                  r"|p[aá]gina n[aã]o encontrada", re.I)
+CAPTCHA = ('iframe[src*="hcaptcha.com"]:not([src*="invisible"])', 'iframe[src*="recaptcha"][src*="anchor"]:not([src*="size=invisible"])',
+           'iframe[src*="challenges.cloudflare.com"]')
+
+SCAN_JS = r"""() => {
+  const say = e => (e ? (e.innerText || e.textContent || '') : '').trim().replace(/\s+/g, ' ');
+  const shown = e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
+                       return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const near = el => { let n = el;
+    for (let up = 0; up < 4 && n; up++, n = n.parentElement) {
+      for (let p = n.previousElementSibling; p; p = p.previousElementSibling) {
+        const t = say(p); if (/^(select|selecion)/i.test(t)) continue; if (t && t.length < 200) return t; if (t) break; }
+      const l = n.parentElement && n.parentElement.querySelector(':scope > label, :scope > legend');
+      if (l && say(l)) return say(l);
+    } return ''; };
+  const labelOf = el => {
+    if (el.labels && el.labels.length) return say(el.labels[0]);
+    const by = el.getAttribute('aria-labelledby');
+    if (by) { const t = by.split(/\s+/).map(i => say(document.getElementById(i))).join(' ').trim(); if (t) return t; }
+    const hint = el.getAttribute('placeholder') || '';
+    return el.getAttribute('aria-label') || (/^(select|search|choose|selecion)/i.test(hint) ? '' : hint) || near(el); };
+  const questionOf = el => {
+    const g = el.closest('fieldset, [role=radiogroup], [role=group]');
+    if (g) { const l = g.querySelector('legend') || document.getElementById(g.getAttribute('aria-labelledby'));
+             if (say(l)) return say(l); if (g.getAttribute('aria-label')) return g.getAttribute('aria-label'); }
+    let n = el.closest('label') || el; return near(n.parentElement || n); };
+  // Markers from an earlier step would make two elements answer to one index.
+  for (const old of document.querySelectorAll('[data-jh]')) old.removeAttribute('data-jh');
+  const out = []; let i = 0;
+  for (const el of document.querySelectorAll('input, select, textarea')) {
+    const type = el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'textarea' : (el.type || 'text');
+    if (['hidden', 'submit', 'button', 'reset', 'image', 'search'].includes(type)) continue;
+    if (/search/i.test(el.id + (el.getAttribute('aria-label') || ''))) continue;
+    // A select widget's hidden stand-in (react-select's requiredInput): the widget itself is listed.
+    if (type !== 'file' && el.getAttribute('aria-hidden') === 'true' && el.tabIndex < 0) continue;
+    const box = (type === 'radio' || type === 'checkbox') ? (el.labels && el.labels[0]) || el : el;
+    if (type !== 'file' && !shown(box)) continue;
+    el.setAttribute('data-jh', i);
+    const label = labelOf(el);
+    out.push({ i: i++, type, name: el.name || '', id: el.id || '', label, role: el.getAttribute('role') || '',
+      autocomplete: el.getAttribute('autocomplete') || '', disabled: el.disabled,
+      question: (type === 'radio' || type === 'checkbox') ? questionOf(el) : '',
+      required: el.required || el.getAttribute('aria-required') === 'true' || /[*✱]|obrigat[oó]rio|\(required\)/i.test(label)
+        || (type === 'radio' && /[*✱]|obrigat[oó]rio|\(required\)/i.test(questionOf(el))),
+      options: type === 'select' ? [...el.options].filter(o => o.value).map(o => say(o)) : [] });
+  }
+  return out; }"""
+
+
+def click_first(page, pattern):
+    """Click the first visible button or link whose text matches, in any frame."""
+    for frame in page.frames:
+        for role in ("button", "link"):
+            try:
+                found = frame.get_by_role(role, name=pattern)
+                for n in range(min(found.count(), 5)):
+                    item = found.nth(n)
+                    if item.is_visible():
+                        item.click(timeout=4000)
+                        return True
+            except PlaywrightError:
+                continue
+    return False
+
+
+def settle(page):
+    try:
+        page.wait_for_load_state("networkidle", timeout=6000)
+    except PlaywrightTimeout:
+        pass
+    page.wait_for_timeout(1200)  # forms that open as a popup cause no network wait
+
+
+def body_text(page):
+    texts = []
+    for frame in page.frames:
+        try:
+            texts.append(frame.locator("body").inner_text(timeout=2000))
+        except PlaywrightError:
+            continue
+    return "\n".join(texts)
+
+
+def find_form(page):
+    """Return (frame, controls) for the frame that holds an application form."""
+    best = (None, [])
+    for frame in page.frames:
+        try:
+            controls = frame.evaluate(SCAN_JS)
+        except PlaywrightError:
+            continue
+        looks_right = any(c["type"] in ("file", "email") or "mail" in (c["name"] + c["label"]).lower() for c in controls)
+        if looks_right and len(controls) > len(best[1]):
+            best = (frame, controls)
+    return best
+
+
+def has_login(page):
+    return any(f.locator('input[type="password"]:visible').count() for f in page.frames)
+
+
+def has_captcha(page):
+    """True only for a challenge the user can see; many sites load an idle one."""
+    for selector in CAPTCHA:
+        found = page.locator(selector)
+        for n in range(found.count()):
+            box = found.nth(n).bounding_box()
+            if box and box["width"] >= 150 and box["height"] >= 40:
+                return True
+    return False
+
+
+def wait_for_user(page, seconds):
+    """Let the user solve a captcha and submit. Return True once a confirmation shows."""
+    print(f"  waiting for you: solve the captcha and click submit in the browser ({seconds}s)", flush=True)
+    for _ in range(seconds // 2):
+        page.wait_for_timeout(2000)
+        if CONFIRMED.search(body_text(page)):
+            return True
+    return False
+
+
+def click_submit(frame, page):
+    """Click the form's own submit button. A page often has other "apply" buttons."""
+    own = frame.locator('form:has([data-jh]) button[type="submit"]:visible, form:has([data-jh]) input[type="submit"]:visible')
+    if own.count():
+        if own.last.is_disabled():  # the form rejects something without saying what
+            return False
+        own.last.click(timeout=4000)
+        return True
+    return click_first(page, SUBMIT) or click_first(page, NEXT)
+
+
+def open_form(page, url):
+    """Go to the job and reach its form. Return an outcome if it cannot be reached."""
+    url = url.split("?utm_")[0]  # tracking only, and it hides the path from FORM_PATHS
+    for host, tail, extra in FORM_PATHS:
+        if re.search(host, url) and re.search(tail, url):
+            url = url.rstrip("/") + extra
+            break
+    response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    settle(page)
+    if response and response.status in (404, 410):
+        return "dead", f"HTTP {response.status}"
+    click_first(page, REJECT)
+    match = DEAD.search(body_text(page))
+    if match:
+        return "dead", match.group(0)
+    if not find_form(page)[0]:
+        # Job boards often end the ad with "apply here" pointing at the employer's site.
+        if click_first(page, APPLY) or click_first(page, HERE):
+            settle(page)
+            click_first(page, REJECT)
+            if not find_form(page)[0] and click_first(page, APPLY):
+                settle(page)
+            match = DEAD.search(body_text(page))
+            if match:
+                return "dead", match.group(0)
+    return None
+
+
+def apply_action(frame, action, page):
+    item = frame.locator(f'[data-jh="{action["i"]}"]')
+    match action["do"]:
+        case "file":
+            item.set_input_files(action["value"])
+        case "fill":
+            item.fill(action["value"])
+        case "select":
+            item.select_option(label=action["value"])
+        case "check":
+            # Styled boxes can swallow a forced check, so confirm it and click the label instead.
+            try:
+                item.check(force=True, timeout=4000)
+            except PlaywrightError:
+                pass
+            if not item.is_checked():
+                frame.locator(f'label:has([data-jh="{action["i"]}"]), label[for="{item.get_attribute("id") or "-"}"]').first.click(timeout=4000)
+            if not item.is_checked():
+                raise PlaywrightError(f"could not tick {action['i']}")
+        case "combo":
+            item.click()
+            item.fill(action["value"])
+            page.wait_for_timeout(500)
+            frame.get_by_role("option", name=re.compile(re.escape(action["value"]), re.I)).first.click(timeout=3000)
+
+
+def form_signature(controls):
+    """What the form asks, not where: every scan numbers its fields from 0, so the
+    next step of a form with as many fields would otherwise look like the same one."""
+    return sorted((c["type"], c["name"], c["id"], c["label"]) for c in controls)
+
+
+def run_job(page, url, cv, answers, args, shot):
+    """Return a result dict for one job."""
+    blocked = open_form(page, url)
+    if blocked:
+        return {"outcome": blocked[0], "detail": blocked[1]}
+    if has_login(page):
+        return {"outcome": "login", "detail": page.url}
+    frame, controls = find_form(page)
+    if not frame:
+        return {"outcome": "no_form", "detail": page.url}
+
+    free_text = False
+    for _step in range(4):
+        decided = plan(controls, answers, cv)
+        free_text = free_text or decided["free_text"]
+        if args.scan:
+            by_index = {c["i"]: c for c in controls}
+            entered = [{"question": by_index[a["i"]]["question"], "field": by_index[a["i"]]["label"] or by_index[a["i"]]["name"], "do": a["do"], "value": a.get("value")}
+                       for a in decided["actions"]]
+            skipped = [c["label"] or c["name"] for c in controls if c["i"] not in {a["i"] for a in decided["actions"]}]
+            return {"outcome": "scanned", "detail": f"{len(controls)} fields; missing: {decided['missing']}",
+                    "would_enter": entered, "left_empty": skipped}
+        if decided["missing"]:
+            return {"outcome": "needs_answer", "detail": decided["missing"]}
+        for action in decided["actions"]:
+            apply_action(frame, action, page)
+        page.screenshot(path=str(shot), full_page=True)
+        if not args.submit:
+            return {"outcome": "filled", "detail": str(shot)}
+        if has_captcha(page):
+            if not args.wait_captcha:
+                return {"outcome": "captcha", "detail": "filled; rerun with --wait-captcha"}
+            if wait_for_user(page, args.wait_captcha):
+                return {"outcome": "applied", "detail": "user solved the captcha and submitted", "free_text": free_text}
+            return {"outcome": "captcha", "detail": "not submitted in time"}
+        before = form_signature(controls)
+        if not click_submit(frame, page):
+            return {"outcome": "no_form", "detail": "no usable submit button: missing, or disabled after filling"}
+        settle(page)
+        page.wait_for_timeout(1500)
+        text = body_text(page)
+        if CONFIRMED.search(text):
+            return {"outcome": "applied", "detail": CONFIRMED.search(text).group(0), "free_text": free_text}
+        if VERIFY.search(page.url + "\n" + text):
+            return {"outcome": "verify_email", "detail": "the site emailed a link that finishes the application"}
+        if has_captcha(page):  # some forms only challenge after the click
+            if args.wait_captcha and wait_for_user(page, args.wait_captcha):
+                return {"outcome": "applied", "detail": "user solved the captcha and submitted", "free_text": free_text}
+            return {"outcome": "captcha", "detail": "challenge after submit; not confirmed. Check before rerunning."}
+        frame, controls = find_form(page)
+        # The same form still showing means validation refused it; a new one is the next step.
+        if not frame or form_signature(controls) == before:
+            return {"outcome": "unclear", "detail": page.url, "free_text": free_text}
+    return {"outcome": "unclear", "detail": "too many form steps", "free_text": free_text}
+
+
+def config_value(key):
+    """A top-level `key: value` from the suite config, or None. Flat YAML only."""
+    try:
+        text = CONFIG.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    match = re.search(rf"^{re.escape(key)}:\s*(.*?)\s*(#.*)?$", text, re.M)
+    return match.group(1).strip("\"'") if match else None
+
+
+def data_root():
+    out = subprocess.run([str(SUITE / "bin/data-root")], capture_output=True, text=True, check=True)
+    return Path(out.stdout.strip())
+
+
+def checkout():
+    return Path(os.environ.get("CAREER_OPS_CHECKOUT") or SUITE / "vendor/career-ops")
+
+
+def record(root, number, url, result):
+    """Mark the row Applied through career-ops' own writer. Returns an error or None."""
+    note = f"sent by bin/apply {date.today().isoformat()}; confirmation: {result['detail']}"
+    if result.get("free_text"):
+        note += "; free text sent"
+    env = {**os.environ, "CAREER_OPS_ROOT": str(root)}
+    out = subprocess.run(["node", "set-status.mjs", "--row", str(number), "applied", "--expect-status", "evaluated",
+                          f"--note={note}"], cwd=checkout(), env=env, capture_output=True, text=True)
+    return None if out.returncode == 0 else (out.stderr or out.stdout).strip().splitlines()[-1:]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("rows", nargs="*", type=int, help="tracker row numbers (data/applications.md #)")
+    parser.add_argument("--submit", action="store_true", help="really send (needs auto_apply: true); without it, forms are only filled")
+    parser.add_argument("--scan", action="store_true", help="read each form, enter nothing")
+    parser.add_argument("--wait-captcha", type=int, default=0, metavar="SEC", help="give you this long to solve a captcha and send")
+    parser.add_argument("--login", metavar="URL", help="open a site so you can sign in by hand, then exit")
+    parser.add_argument("--url", action="append", default=[], help="with --scan: read this page, no tracker row needed")
+    parser.add_argument("--headless", action="store_true", help="only with --scan")
+    parser.add_argument("--report", help="also write the results as JSON")
+    args = parser.parse_args()
+    if args.headless and not args.scan:
+        parser.error("--headless needs --scan: you must be able to see anything that gets filled")
+    if args.url and not args.scan:
+        parser.error("--url needs --scan: sending always goes through a tracker row")
+    if args.submit and args.scan:
+        parser.error("--submit and --scan exclude each other")
+    if args.submit and config_value("auto_apply") != "true":
+        sys.exit(f"Sending is off. Set `auto_apply: true` in {CONFIG} to turn it on (docs/setup/10-auto-apply.md).")
+
+    root = data_root()
+    answers_path = root / ANSWERS
+    if not answers_path.exists() and not args.login:
+        sys.exit(f"No answer sheet at {answers_path}. See docs/setup/10-auto-apply.md.")
+    answers = load_answers(answers_path) if answers_path.exists() else None
+    tracker = read_tracker(root) if args.rows else {}
+    shots = root / "logs/apply"
+    shots.mkdir(parents=True, exist_ok=True)
+
+    PROFILE.mkdir(parents=True, exist_ok=True)
+    results = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch_persistent_context(str(PROFILE), channel="chrome",
+                                                        headless=args.headless or bool(os.environ.get("JOB_HUNTING_SUITE_APPLY_TEST")),
+                                                        viewport={"width": 1280, "height": 900})
+        page = browser.pages[0] if browser.pages else browser.new_page()
+        if args.login:
+            page.goto(args.login)
+            print("Sign in, then close the browser window.", flush=True)
+            browser.wait_for_event("close", timeout=0)
+            return
+        for url in args.url:
+            try:
+                result = run_job(page, url, "cv.pdf", answers, args, None)
+            except (PlaywrightError, PlaywrightTimeout) as err:
+                result = {"outcome": "no_form", "detail": str(err).splitlines()[0][:160]}
+            print(f"{result['outcome']:13} {url[:60]:60} {result['detail']}", flush=True)
+            results.append({"url": url, **result})
+        for number in args.rows:
+            row = tracker.get(number)
+            url = link_url(row.get("url", "")) if row else ""
+            cv = find_cv(root, row) if row else None
+            label = f"#{number} {row.get('company', '')} {row.get('role', '')}"[:50] if row else f"#{number}"
+            if not row:
+                result = {"outcome": "skipped", "detail": "no such tracker row"}
+            elif row.get("status", "").lower() != "evaluated":
+                result = {"outcome": "skipped", "detail": f"status is {row.get('status')}, not Evaluated"}
+            elif not url:
+                result = {"outcome": "no_form", "detail": "the row has no URL"}
+            elif not cv and not args.scan:
+                result = {"outcome": "no_cv", "detail": "no CV PDF in the PDF cell or data/pdf-index.tsv"}
+            else:
+                try:
+                    shot = shots / f"{number:03d}-{date.today().isoformat()}.png"
+                    result = run_job(page, url, cv or "cv.pdf", answers, args, shot)
+                except (PlaywrightError, PlaywrightTimeout) as err:
+                    result = {"outcome": "no_form", "detail": str(err).splitlines()[0][:160]}
+            if result["outcome"] == "applied":
+                error = record(root, number, url, result)
+                if error:
+                    result["detail"] += f"; NOT RECORDED, set it by hand: {error}"
+            print(f"{result['outcome']:13} {label:50} {result['detail']}", flush=True)
+            results.append({"row": number, "url": url, **result})
+        browser.close()
+    if args.report:
+        Path(args.report).write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

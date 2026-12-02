@@ -50,10 +50,12 @@ bin/agent            # your AI CLI inside career-ops, with your data in career-d
 | `bin/gmail-token` | gets the Gmail refresh token for the mail plugins |
 | `bin/install-schedule` | daily timers (Linux): the scan, job alerts, `bin/mailbox-run` |
 | `bin/mailbox-run` | sorts application mail with career-ops' `mailbox` mode, unattended |
+| `bin/apply` | opt-in auto-apply: fills forms from stored answers, sends only with `auto_apply: true` (in testing) |
 | `docs/plugins.md` | the curated plugin list |
 | `docs/roadmap.md` | the plan: what career-ops covers, contributions, phases |
 | `docs/sources-inventory.md` | research on European job sources for career-ops providers |
 | `docs/career-ops-notes.md` | notes on career-ops' layers, data contract and contribution rules |
+| `scripts/applylib.py`, `scripts/install-apply.sh` | `bin/apply`'s form decisions and its Playwright install |
 | `scripts/privacy-check.py` | blocks personal data and secrets; CI and a pre-commit hook run it |
 | `docs/archive/` | how the suite got here: the move from the owner's earlier tool |
 
