@@ -59,11 +59,16 @@ Do these signed in as the **agent** mailbox.
 
 1. **Job alerts:** the `job-alerts` plugin reads Indeed and LinkedIn alert emails and
    adds one lead per job, with its own title, company and place. Until it is in the
-   career-ops registry, copy it from the owner's `career-ops-plugin-job-alerts`
-   repository into `career-data/plugins.local/job-alerts/` (`manifest.json`, `index.mjs`,
-   `_*.mjs`, `skill.md`). After you update those files, run
-   `bin/career-ops plugins.mjs trust job-alerts`, or career-ops refuses to load the
-   changed copy. In `career-data/config/plugins.yml`:
+   career-ops registry, install it from its repository (`<repo URL>`: the one linked
+   in registry PR #8238):
+
+   ```sh
+   bin/local-plugin job-alerts <repo URL>
+   ```
+
+   Run the same command to update it; it copies only the plugin's files into
+   `career-data/plugins.local/job-alerts/` and trusts that copy. In
+   `career-data/config/plugins.yml`:
 
    ```yaml
    plugins:
@@ -74,10 +79,9 @@ Do these signed in as the **agent** mailbox.
    messages it read, how many jobs it found, and why any message was skipped. Then run
    it without `--dry-run`, or add it to the daily run (below).
 3. **Phone alerts** (optional): the `ntfy` plugin. Install the ntfy app, subscribe to a
-   topic name nobody will guess, put `NTFY_TOPIC=<name>` in `career-data/.env`, copy
-   the owner's `career-ops-plugin-ntfy` repository into
-   `career-data/plugins.local/ntfy/`, add `ntfy: { enabled: true, title: "career-ops" }`
-   to `plugins.yml`, and test with `bin/career-ops plugins.mjs run ntfy notify "test"`.
+   topic name nobody will guess, put `NTFY_TOPIC=<name>` in `career-data/.env`, run
+   `bin/local-plugin ntfy <repo URL>` (the repository linked in registry PR #8240), add
+   `ntfy: { enabled: true, title: "career-ops" }` to `plugins.yml`, and test with `bin/career-ops plugins.mjs run ntfy notify "test"`.
 4. The bundled `gmail` plugin can stay off: for these alerts it finds no titles (see
    Known gaps). More plugins: [plugins.md](plugins.md).
 
@@ -102,7 +106,7 @@ macOS and Windows: career-ops' `docs/AUTOMATION.md`.
   subject when it reads "Role at Company", and "Job lead (email)" otherwise; then your
   `portals.yml` title filter applies. Indeed and LinkedIn alert subjects do not read
   that way, so on 2026-12-01 all 13 alerts of a week gave it **no leads at all**, and
-  its decoding broke every Indeed job link (fix offered upstream). Use `job-alerts`.
+  its decoding broke every Indeed job link (fixed upstream in #8230). Use `job-alerts`.
 - **Sponsored Indeed jobs** link through an ad token with no job id, so `job-alerts`
   counts them in its output instead of adding them.
 - **Token revoked.** If Google revokes the token (password change, six months unused),

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Print the career-ops data root (personal data; never in this repo's git history).
-# Order: $CAREER_OPS_ROOT, then data_root in the suite config,
-# then <vault>/.career-ops when a vault is configured (vault mode).
+# Order: $CAREER_OPS_ROOT, then data_root in the suite config, then career-data/
+# inside the suite folder (ignored by git).
 # Inside the suite folder it may only be a path git ignores (career-data/).
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,15 +9,8 @@ config="${JOB_HUNTING_SUITE_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/job-huntin
 root="${CAREER_OPS_ROOT:-}"
 if [[ -z "$root" && -f "$config" ]]; then
   root="$(sed -n 's/^data_root:[[:space:]]*//p' "$config")"
-  if [[ -z "$root" ]]; then
-    vault="$(sed -n 's/^vault_path:[[:space:]]*//p' "$config")"
-    [[ -n "$vault" ]] && root="$vault/.career-ops"
-  fi
 fi
-if [[ -z "$root" ]]; then
-  echo "No data root. Set data_root or vault_path in $config, or export CAREER_OPS_ROOT." >&2
-  exit 1
-fi
+root="${root:-$here/career-data}"
 root="${root/#\~/$HOME}"
 case "$(realpath -m "$root")/" in
   "$(realpath "$here")/"*)

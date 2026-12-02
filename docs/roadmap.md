@@ -5,7 +5,7 @@ Decided by the owner on 2026-11-29. It replaces the migration roadmap of 2026-11
 suite with career-ops underneath. The reasons are in job-hunter's `docs/design/decision.md`, section 0. This file is the
 canonical plan; job-hunter's `docs/roadmap.md` only points here.
 
-Checked against career-ops `main` `81582e0c` (2026-11-29); contribution states (sections 4 to 6) updated against `9acc326c` (2026-12-01). career-ops merges dozens of PRs
+Checked against career-ops `main` `81582e0c` (2026-11-29); contribution states (sections 4 to 6) updated live on 2026-12-02. career-ops merges dozens of PRs
 a day: re-check every "exists upstream" claim before acting on it.
 
 ## 1. The decision in one paragraph
@@ -125,13 +125,13 @@ No bridge, no vault, no scoring, no scanner of its own.
 | Master CV with everything, tailored by selection | Vault profile notes, rendered by the suite bridge | `cv.md` and `article-digest.md`; `pdf` and `latex` modes select from them | None |
 | Imported facts stay unconfirmed until reviewed | `verified: false` | `career-profile.mjs import --review` keeps each fact's source quote and marks it `verified` only after review | None |
 | Never invent facts | Skill rules | `verify-cv-facts.mjs` checks a generated CV against `cv.md` and `article-digest.md` | None |
-| Hidden facts (`cv_visibility: hide`) | Never exported | Keep them out of `cv.md`. Text in an HTML comment in `cv.md` is never evidence (#7989) | P1 in review: `<!-- visibility: hidden -->` (#8071) |
-| Ask-first facts (`cv_visibility: ask`) | `--approve` in the bridge | A house rule in `modes/_custom.md`, followed by the agent | P1 in review: `<!-- visibility: ask -->` and `--allow-ask=<id>` (#8071) |
+| Hidden facts (`cv_visibility: hide`) | Never exported | `<!-- visibility: hidden -->` in `cv.md` (#8071, ours, merged 2026-12-02) | None once the pin passes v1.41.0 |
+| Ask-first facts (`cv_visibility: ask`) | `--approve` in the bridge | `<!-- visibility: ask -->` and `--allow-ask=<id>` (#8071, ours, merged 2026-12-02) | None once the pin passes v1.41.0 |
 | Import from a CV, LinkedIn export, diplomas | `profile-import` | `intake` mode, `documents/` folder (`.md`, `.txt`, `.tex`, `.pdf`; not `.docx`) | None |
 | Import from GitHub | `profile-import` (GitHub profile) | `expand` mode plus `github-evidence.mjs` (authored PRs and commits, via `gh`); `evidence-freshness.mjs` warns when that scan is old | None |
 | Prompt for other AIs (what ChatGPT, Gemini, ... know about you) | `prompts/ai-profile-export.md` | `docs/INTAKE_AI_EXPORT.md` and `documents/ai-export/`, read by `intake` through the review gate (#8069, ours) | None |
-| Stars and downloads on the CV, refreshed before sending | `update-metrics.py` | GitHub stars are read by `github-evidence.mjs`, but nothing refreshes a number already written in `cv.md` | P3 in review: `cv-metrics.mjs` (#8080: GitHub, npm, PyPI, crates.io, Docker Hub; not Google Play) |
-| Find the CV sent to a company | Open the Application folder in the vault | `node find.mjs <company>` gives the tracker row, report and PDF of every CV career-ops generated (`data/pdf-index.tsv`); the dashboard | CVs made elsewhere: P13 in review, `attach-pdf.mjs` (#8066) |
+| Stars and downloads on the CV, refreshed before sending | `update-metrics.py` | GitHub stars are read by `github-evidence.mjs`, but nothing refreshes a number already written in `cv.md` | P3 approved, awaiting merge: `cv-metrics.mjs` (#8080: GitHub, npm, PyPI, crates.io, Docker Hub; not Google Play) |
+| Find the CV sent to a company | Open the Application folder in the vault | `node find.mjs <company>` gives the tracker row, report and PDF of every CV career-ops generated (`data/pdf-index.tsv`); the dashboard | None: `attach-pdf.mjs` (#8066, ours, merged) |
 | Daily scan, sources, dedupe | `research-scan.py`, timer | `scan.mjs`, `portals.yml`, scheduled scans (`docs/AUTOMATION.md`) | Sources: section 5 |
 | Job alert emails into the pipeline | `research-add.py` | `gmail` plugin (leads from a label, DMARC-checked); LinkedIn alert mail drop (`lib/linkedin-mail-drop.mjs`); `linkedin-alerts` registry plugin | Check the alert senders the owner gets (phase 2) |
 | Mail setup (forwarding, agent mailbox, labels) | job-hunter's `docs/email-alerts-setup.md` | The `gmail` plugin documents only its OAuth setup | Guide: suite section 2.3, or P16 |
@@ -139,7 +139,7 @@ No bridge, no vault, no scoring, no scanner of its own.
 | Rating postings | Per-criterion ratings, `score.py` | Holistic evaluation (0-5); RFC #1356 proposes facts-first scoring | P6 (RFC) |
 | Application tracker | `Applications/` notes, `applications.py` | `data/applications.md`, `status-log.tsv`, `followup-cadence.mjs`; `import-tracker.mjs` imports a CSV | None |
 | Filling application forms | `apply-fill.py`: code fills from stored answers and can submit | `apply` mode: fills in a Playwright browser it launches, never submits | Submit: suite (D1); code-only answers: P8 |
-| Interview prep | Not built (research only) | `interview-prep` (company intelligence), `interview/plan` (time-blocked plan from the posting and the date), `interview/practice`, `interview/debrief`, story bank; `google-calendar` and `outlook-interviews` registry plugins read interview dates | Plan into the calendar: P14 in review, `plan-ics.mjs` (#8076). Coding and system-design drills: P15 |
+| Interview prep | Not built (research only) | `interview-prep` (company intelligence), `interview/plan` (time-blocked plan from the posting and the date), `interview/practice`, `interview/debrief`, story bank; `google-calendar` and `outlook-interviews` registry plugins read interview dates | Plan into the calendar: `plan-ics.mjs` (#8076, ours, merged). Coding and system-design drills: P15 |
 | Privacy (placeholders instead of personal data) | Designed, not built (job-hunter's `docs/privacy-mode.md`) | `pii-workspace.mjs` (#5714, merged 2026-11-20) | Compare first: P7 |
 | Dashboard | `Home.md` in Obsidian | Dashboard and web UI | None (Obsidian is dropped) |
 
@@ -166,10 +166,10 @@ Each one needs its own upstream re-check first. "Issue" means open an issue befo
 | # | Contribution | Route | Size | State |
 |---|---|---|---|---|
 | P0 | Fixes and sources. Merged: #7687 ITJobs, #7685 DEVITjobs, #7765 Lever salary, #7768 Jobindex, #7828 Net-Empregos, #8027 Rippling URLs, #8029 LaTeX without experience, #8030 fact gate and the skills block, #8032 employer registry. Proposals #7677 (Jobindex) and #7827 (Net-Empregos) wait on the maintainers' operator check | Answer review points in one sitting | - | Done; proposals open |
-| P1 | **Fact visibility:** mark a fact in `cv.md` / `career-profile.yml` as hidden (never in a CV) or ask-first (needs an OK per application), enforced by the CV tools and `verify-cv-facts.mjs`, not only by the agent | Issue #8070, PR #8071 | M | In review (round 3) |
+| P1 | **Fact visibility:** mark a fact in `cv.md` / `career-profile.yml` as hidden (never in a CV) or ask-first (needs an OK per application), enforced by the CV tools and `verify-cv-facts.mjs`, not only by the agent | Issue #8070, PR #8071 | M | Merged 2026-12-02 |
 | P2 | **Export prompt for other AIs:** a prompt the user pastes into ChatGPT, Gemini or Claude.ai, and an `intake` source kind for its answer, imported unverified through the existing review gate. job-hunter's `prompts/ai-profile-export.md` is the starting text | Issue #8068, PR #8069 | S | Merged 2026-11-30 |
-| P3 | **Live metrics:** refresh numbers already in `cv.md` (GitHub stars; store downloads from Google Play, npm, PyPI and similar), rounded down, before a CV is sent; reuse `evidence-freshness.mjs`'s opt-in pattern | Issue #8079, PR #8080 (`cv-metrics.mjs`; Google Play not covered) | M | In review |
-| P4 | **Inbox mode** (decided 2026-12-01): port inbox-sync's organization, tracking and to-dos as a career-ops **mode**, not a plugin, because sorting needs a model and plugins are plain code. It reads the agent mailbox through the Gmail API (`gmail.modify`, never `send`), labels and archives, reads the owner's gestures (archive = handled, star = help me), queues deletions for an OK, writes outcomes as reply proposals (`data/reply-proposals/`, confirmed in `reply-watch.mjs`), and writes the day's to-dos (starred, deadlines, open offers, "interview passed, any news?") with asks into `data/agent-inbox.md`; follow-up timing stays with `followup-cadence.mjs`. Works with any agent CLI. Threat model from job-hunter's `docs/design/inbox-sync.md`: mail is untrusted, never sends, never deletes without an OK, never passes mail text to a step that runs commands. Agree the split with the registry `gmail` plugin's reply rules | Issue first; built in the suite meanwhile; if declined, it stays a suite or community mode that only writes proposals | L | Not started |
+| P3 | **Live metrics:** refresh numbers already in `cv.md` (GitHub stars; store downloads from Google Play, npm, PyPI and similar), rounded down, before a CV is sent; reuse `evidence-freshness.mjs`'s opt-in pattern | Issue #8079, PR #8080 (`cv-metrics.mjs`; Google Play not covered) | M | Approved, awaiting merge |
+| P4 | **Inbox mode** (decided 2026-12-01): port inbox-sync's organization, tracking and to-dos as a career-ops **mode**, not a plugin, because sorting needs a model and plugins are plain code. It reads the agent mailbox through the Gmail API (`gmail.modify`, never `send`), labels and archives, reads the owner's gestures (archive = handled, star = help me), queues deletions for an OK, writes outcomes as reply proposals (`data/reply-proposals/`, confirmed in `reply-watch.mjs`), and writes the day's to-dos (starred, deadlines, open offers, "interview passed, any news?") with asks into `data/agent-inbox.md`; follow-up timing stays with `followup-cadence.mjs`. Works with any agent CLI. Threat model from job-hunter's `docs/design/inbox-sync.md`: mail is untrusted, never sends, never deletes without an OK, never passes mail text to a step that runs commands. Agree the split with the registry `gmail` plugin's reply rules | Issue #8242, PR #8303: the `mailbox` mode (`inbox` was taken by agent-inbox). No Gmail keys in core (core is zero-keys, #1583): the agent's own Gmail connector reads and labels, `mailbox.mjs` decides | L | In review: CodeRabbit round 1 fixed 2026-12-02 |
 | P5 | **Dropped 2026-11-30** (no Portuguese market). Was: **Adzuna** as a community plugin in its own repository (`provider` hook, `requiredEnv` for the user's own free key), on the suite's plugin list with key instructions (rule 7). It cannot be in core or the registry: career-ops retired TheirStack, a keyed cross-source feed with a free tier, under rule 1 (candidates never pay) and rule 5 (aggregation belongs to the project) (`docs/SOURCE_INDEXING_LOG.md`). Adzuna's terms (checked 2026-11-29) allow personal job search; the free key is meant for evaluating the API, with paid plans for higher volumes; every listing shown must be labelled "Adzuna" with a link to Adzuna | Own repo, no issue needed | S | Not started |
 | P6 | **Facts-first scoring:** per-criterion ratings with quotes, total computed in code, unknowns become questions for the employer; our rater fixtures | RFC discussion #1356 (comment drafted in the vault's autorun drafts) | M | Draft |
 | P7 | **Privacy:** study `pii-workspace.mjs` and contribute only what it lacks from job-hunter's `docs/privacy-mode.md` (same-length placeholders, a token map no model task can read, stored form answers that never reach a model) | Issue | M | Not started |
@@ -177,17 +177,17 @@ Each one needs its own upstream re-check first. "Issue" means open an issue befo
 | P9 | Page-fill check for one-page CVs | Issue #8077, PR #8078 | S | Merged 2026-12-01 |
 | P10 | Company signals (legal entity, status, funding from public registers, exact match only) | Issue; compare `company-funded.mjs`, `company-history.mjs` | M | Not started |
 | P11 | Learning from decisions (weight and gate suggestions from outcomes) | After P6 | S-M | Not started |
-| P12 | Bugs found while moving over (so far #7765, #8027, #8029, #8030; 2026-12-01: the bundled `gmail` plugin decodes Gmail's already-decoded parts again and breaks every Indeed `jk`, fix on `fix/gmail-decoded-qp`, full suite green but the known local `zh-minimal-template` failure) | PR | S | Ongoing |
-| P13 | **CVs made elsewhere:** add a PDF made outside career-ops (before finding it, or by hand) to a tracker row, so `find.mjs` and the dashboard list it like a generated one (`data/pdf-index.tsv`, `check-output-names.mjs`) | Issue #8065, PR #8066 (`attach-pdf.mjs`) | S | In review |
-| P14 | **Prep plan into the calendar:** `interview/plan` also writes its time blocks as an `.ics` file | Issue #8074, PR #8076 (`plan-ics.mjs`) | S | In review |
+| P12 | Bugs found while moving over (so far #7765, #8027, #8029, #8030; 2026-12-01: the bundled `gmail` plugin decodes Gmail's already-decoded parts again and breaks every Indeed `jk`, #8230, merged 2026-12-02) | PR | S | Ongoing |
+| P13 | **CVs made elsewhere:** add a PDF made outside career-ops (before finding it, or by hand) to a tracker row, so `find.mjs` and the dashboard list it like a generated one (`data/pdf-index.tsv`, `check-output-names.mjs`) | Issue #8065, PR #8066 (`attach-pdf.mjs`) | S | Merged 2026-12-01 |
+| P14 | **Prep plan into the calendar:** `interview/plan` also writes its time blocks as an `.ics` file | Issue #8074, PR #8076 (`plan-ics.mjs`) | S | Merged 2026-12-01 |
 | P15 | **Coding and system-design drills** linked to the target interview, with spaced review: contribute to slothprep (MIT, reads career-ops' interview files), not career-ops, whose core keeps practice apps out | slothprep issue | M | Not started |
 | P16 | **Mail setup guide**, if the maintainers want it upstream; otherwise it stays in the suite (section 2.3) | Docs PR | S | Not started |
-| P17 | **Alert emails with titles:** read title, company, place and the job link per job from Indeed (and LinkedIn) alert emails; today the `gmail` plugin gives them no title, so the title filter drops them all | Issue on the registry `gmail` plugin, or its own plugin | S | Built 2026-12-01: `career-ops-plugin-job-alerts` (Indeed + LinkedIn, per-job titles, DMARC for the sender's own domain, 18 tests, registry audit clean); in daily use from `plugins.local`. Registration issue + registry PR drafted (`feature/registry-job-alerts`); waits on the public repo |
-| P18 | **ntfy notify plugin:** a `notify` hook that sends a phone alert through ntfy with counts only (no names or content) and a link to the day's report; topic in `.env`, no key, no model | Registry plugin (own repo) | S | Built 2026-12-01: `career-ops-plugin-ntfy` (7 tests, audit clean, live send checked); in use from `plugins.local`. Registration issue + registry PR drafted (`feature/registry-ntfy`); waits on the public repo |
+| P17 | **Alert emails with titles:** read title, company, place and the job link per job from Indeed (and LinkedIn) alert emails; today the `gmail` plugin gives them no title, so the title filter drops them all | Issue on the registry `gmail` plugin, or its own plugin | S | Built 2026-12-01: `career-ops-plugin-job-alerts` (Indeed + LinkedIn, per-job titles, DMARC for the sender's own domain, 18 tests, registry audit clean); in daily use. Public repo; issue #8237, registry PR #8238 (review points answered 2026-12-02) |
+| P18 | **ntfy notify plugin:** a `notify` hook that sends a phone alert through ntfy with counts only (no names or content) and a link to the day's report; topic in `.env`, no key, no model | Registry plugin (own repo) | S | Built 2026-12-01: `career-ops-plugin-ntfy` (7 tests, audit clean, live send checked); in use. Public repo; issue #8239, registry PR #8240 (review points answered 2026-12-02) |
 
 Dropped: the Obsidian export plugin issue (no Obsidian), the weekly plan skill and the
 "broaden" trigger (no evidence the owner needs them now), the suite bridge and its `ats`
-HTML template pack. `bin/shadow-run` is used once more in phase 2, then
+HTML template pack (removed from the suite 2026-12-02). `bin/shadow-run` is used once more in phase 2, then
 removed.
 
 ## 7. Phases
@@ -299,9 +299,10 @@ day's to-dos, the phone alert) running on career-ops. Decided 2026-12-01.
 2. P18, the ntfy notify plugin: done 2026-12-01.
 3. P17, alert emails with titles, so job alerts leave job-hunter (closes phase 2 step 3):
    done 2026-12-01.
-4. P4: the issue upstream, then the inbox mode, built in the suite while waiting. A new
-   Gmail token with `gmail.modify` replaces the read-only one.
-5. Shadow week: inbox-sync and the inbox mode both run (the mode only proposes, no labels);
+4. P4: issue #8242 and PR #8303, the `mailbox` mode (in review). The agent's Gmail
+   connector reads and labels the agent mailbox; no new token. Until it is in a release,
+   the shadow week runs it from the PR branch's worktree with `CAREER_OPS_ROOT` set.
+5. Shadow week: inbox-sync and the `mailbox` mode both run (the mode only proposes, no labels);
    compare their sorting of the same mail.
 6. Then stop job-hunter's inbox timer. Until then inbox-sync stays on, and its outcomes
    are entered into the career-ops tracker with `set-status.mjs`.
