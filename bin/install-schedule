@@ -3,7 +3,8 @@
 # vendor/career-ops/docs/AUTOMATION.md.
 #
 # Usage: bin/install-schedule [--scan HH:MM] [--mailbox HH:MM] [--no-mailbox] [--remove]
-#   scan     career-ops scan.mjs, then the job-alerts plugin if it is installed (no tokens)
+#   scan     career-ops scan.mjs, then the job-alerts plugin if it is installed (no tokens),
+#            then bin/evaluate-run if the suite config sets daily_evaluations (uses tokens)
 #   mailbox  bin/mailbox-run: sorts application mail with your AI CLI (uses tokens)
 # Defaults: scan 09:00, mailbox 09:10. Missed runs catch up after the laptop wakes.
 set -euo pipefail
@@ -40,7 +41,7 @@ alerts=""
 
 cat >"$units/career-ops-scan.service" <<EOF
 [Unit]
-Description=career-ops: daily job scan (job-hunting-suite, no tokens)
+Description=career-ops: daily job scan and evaluations (job-hunting-suite)
 After=network-online.target
 Wants=network-online.target
 
@@ -51,6 +52,7 @@ Environment=PATH=$PATH
 Environment="CAREER_OPS_ROOT=$root"
 ExecStart=$here/bin/career-ops scan.mjs
 $alerts
+ExecStart=-$here/bin/evaluate-run
 Nice=10
 EOF
 cat >"$units/career-ops-scan.timer" <<EOF

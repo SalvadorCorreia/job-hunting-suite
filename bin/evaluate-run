@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Evaluate the day's best postings unattended (after the daily scan): rank every
+# unranked pending posting by title and place (cheap model), then write a short
+# "match" report for the top N with career-ops' batch runner. Uses tokens.
+#
+# Usage: bin/evaluate-run
+# Off unless the suite config sets `daily_evaluations: N` (N > 0). Optional:
+# `evaluate_min_rank: 3.5` (default) skips postings ranked below it, and
+# `rank_model: haiku` (default) picks the ranking model.
+# Logs to <data root>/logs/<date>-evaluate.log; a phone alert (ntfy plugin) gives counts.
+#
+# Cost, measured 2026-12-05: ranking ~$0.02 per 200 postings (Haiku); one match
+# report ~$0.12 (Sonnet, spend_tier standard). 10 a day is about $1.20.
+#
+# Postings are untrusted. career-ops' batch workers run `claude -p` with
+# --dangerously-skip-permissions (upstream's design); its prompts treat posting text
+# as data and run posting-guard.mjs, but nothing here sandboxes them.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+config="${JOB_HUNTING_SUITE_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/job-hunting-suite/config.yaml}"
+setting() { sed -n "s/^$1:[[:space:]]*//p" "$config" 2>/dev/null | head -1; }
+
+N="$(setting daily_evaluations)"; N="${N:-0}"
+[[ "$N" =~ ^[0-9]+$ ]] || { echo "daily_evaluations must be a number, got: $N" >&2; exit 2; }
+(( N > 0 )) || exit 0
+MIN_RANK="$(setting evaluate_min_rank)"; MIN_RANK="${MIN_RANK:-3.5}"
+RANK_MODEL="$(setting rank_model)"; RANK_MODEL="${RANK_MODEL:-haiku}"
+
+ROOT="$("$here/bin/data-root")"
+export CAREER_OPS_ROOT="$ROOT"
+CO="$here/vendor/career-ops"
+LOG_DIR="$ROOT/logs"; mkdir -p "$LOG_DIR"
+LOG="$LOG_DIR/$(date +%F)-evaluate.log"
+exec >>"$LOG" 2>&1
+echo "== $(date -Is) evaluate-run: top $N, rank >= $MIN_RANK"
+
+notify() {  # counts only, never posting text
+  (cd "$CO" && node plugins.mjs run ntfy notify "$1") >/dev/null 2>&1 || true
+}
+trap 'notify "career-ops: the daily evaluation run failed. Check logs/$(date +%F)-evaluate.log."' ERR
+
+exec 9>"$LOG_DIR/.evaluate.lock"
+flock -n 9 || { echo "another evaluation run is in progress; exiting"; exit 0; }
+
+online=false
+for _ in {1..30}; do
+  if curl -s --max-time 10 -o /dev/null https://api.anthropic.com; then online=true; break; fi
+  sleep 10
+done
+$online || { echo "no network after 5 minutes; exiting"; exit 0; }
+
+# 1. Rank what is not ranked yet (200 per call is the script's ceiling).
+"$here/bin/career-ops" rank-pipeline.mjs --limit 200 --model "$RANK_MODEL"
+
+# 2. Pick the top N pending postings not already handed to the batch runner.
+mapfile -t urls < <(python3 - "$ROOT/data/pipeline.md" "$CO/batch/batch-input.tsv" "$N" "$MIN_RANK" <<'EOF'
+import re, sys
+pipeline, batch_input, n, min_rank = sys.argv[1], sys.argv[2], int(sys.argv[3]), float(sys.argv[4])
+seen = set()
+try:
+    for line in open(batch_input, encoding="utf-8"):
+        cols = line.rstrip("\n").split("\t")
+        if len(cols) > 1:
+            seen.add(cols[1])
+except FileNotFoundError:
+    pass
+rows, pending = [], False
+for line in open(pipeline, encoding="utf-8"):
+    if line.startswith("## "):
+        pending = line.strip().lower() in ("## pending", "## pendientes")
+        continue
+    m = re.match(r"- \[ \] (\S+) .*\| rank: ([0-9.]+)/5", line)
+    if pending and m and m.group(1) not in seen and float(m.group(2)) >= min_rank:
+        rows.append((float(m.group(2)), len(rows), m.group(1)))
+for rank, _, url in sorted(rows, key=lambda r: (-r[0], r[1]))[:n]:
+    print(url)
+EOF
+)
+echo "selected ${#urls[@]} posting(s)"
+if (( ${#urls[@]} == 0 )); then
+  notify "career-ops: no new postings worth evaluating today."
+  exit 0
+fi
+for u in "${urls[@]}"; do "$here/bin/career-ops" sync-batch-input.mjs --url "$u"; done
+
+# 3. Evaluate them: short match reports, closed postings skipped without tokens.
+(cd "$CO" && ./batch/batch-runner.sh --mode match --liveness-gate --limit "$N")
+
+today=("$ROOT"/reports/*-"$(date +%F)".md)
+[[ -e "${today[0]}" ]] || today=()
+best="$(grep -hoE '^\*\*Score:\*\* [0-9.]+' "${today[@]}" /dev/null | awk '{print $2}' | sort -rn | head -1)"
+echo "reports today: ${#today[@]}, best ${best:-none}"
+notify "career-ops: ${#today[@]} report(s) today from ${#urls[@]} posting(s); best ${best:-n/a}/5."

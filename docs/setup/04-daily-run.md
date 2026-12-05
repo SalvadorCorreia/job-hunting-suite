@@ -21,6 +21,27 @@ it wakes. Options:
 Check: `systemctl --user list-timers 'career-ops-*'`. Logs:
 `journalctl --user -u career-ops-scan` and `career-data/logs/`.
 
+## Reports every morning (optional, uses tokens)
+
+After the scan, `bin/evaluate-run` can rank the new postings by title and place with a
+cheap model, then write a short report for the best ones. Turn it on in the suite config:
+
+```sh
+echo "daily_evaluations: 10" >> ~/.config/job-hunting-suite/config.yaml
+```
+
+Optional keys: `evaluate_min_rank: 3.5` (default) skips postings ranked lower, and
+`rank_model: haiku` (default) picks the ranking model. Reports land in
+`career-data/reports/`; the log is `career-data/logs/<date>-evaluate.log`. Measured cost
+at API prices: under $0.01 to rank a day's postings, about $0.12 per report, so 10 a day
+is about $1.20 (on a Claude subscription it counts against your usage limit instead).
+The title rank is a cheap filter, not a score: it misses seniority, so expect many
+reports to score below 3.
+
+The reports are written by career-ops' batch workers, which read untrusted postings with
+all tool permissions (`claude -p --dangerously-skip-permissions`, upstream's design).
+Turn this on only on a machine where that is acceptable to you.
+
 ## macOS and Windows
 
 `vendor/career-ops/docs/AUTOMATION.md` has launchd and Task Scheduler recipes. Use
