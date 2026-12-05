@@ -134,3 +134,52 @@ Remotive, We Work Remotely, Working Nomads, Himalayas, Jobicy, NoDesk, Jobspress
 remote boards checked here were blocked or aggregated. "Remote, but only from Europe" is
 more a filtering question (what a posting says about where you may work from) than a
 missing source; worth a separate look at career-ops' `country_eligibility_filter`.
+
+## Step 4: sweep for Portugal, Denmark and European remote (2026-12-03)
+
+Checked against career-ops `main` (`providers/`, `plugins-registry/`, `docs/SUPPORTED_JOB_BOARDS.md`,
+`docs/SOURCE_INDEXING_LOG.md`, issues and PRs). Alerta Emprego and Tecnoempleo are dropped for good
+(owner, 2026-12-03).
+
+**Already providers upstream:** Himalayas, Remotive, Remote OK, We Work Remotely, Working Nomads,
+Jobicy, NoDesk, Jobspresso, 4dayweek, Remote.com, Arbeitnow, Welcome to the Jungle, Landing.jobs,
+Wellfound, startup.jobs, Built In (has `eu/portugal`), The Hub (Nordic startups), Jobindex, ITJobs.pt,
+Net-Empregos, Getro (VC talent networks, config only).
+
+**Denmark: which systems employers apply through.** 66 Jobindex ads sampled (IT, "engineer",
+"konsulent"): hr-manager.net (Talentech) 22, Emply 6, Workday 4, Talentsoft 4, HR-ON 2, Teamtailor 2,
+SmartRecruiters 2. Only the last three have providers. HR-Manager has a documented public job portal
+API (`recruiter-api.hr-manager.net/jobportal.svc/{customerAlias}/positionlist/json|xml|rss`,
+Talentech docs "TR Job Portal API (public)").
+
+| Source | Verdict |
+|---|---|
+| HR-Manager (Talentech ATS, DK) | **Best new provider for Denmark.** ATS: each employer is the operator (rule 4). Documented public API. Not upstream, no issue. Needs one live call with a real customer alias |
+| Emply (ATS, DK) | Provider candidate. Public career sites (`<tenant>.career.emply.com`, robots `Allow: /`), client-rendered; no documented feed found. Measure first |
+| Jobbank.dk (academics, DK) | Provider candidate. RSS `/job/newsfeed/?days=N` (100 items cap), employer in the URL; robots allows it. Rule 3 needs the search pages for full inventory; check overlap with Jobindex |
+| IT-Jobbank (DK) | Runs on Jobindex's platform (Jobindex A/S, same `/vis-job/` and RSS); its ads already show on Jobindex. Covered, at most a host extension of `jobindex.mjs` |
+| Jobnet / Workindenmark (DK public service) | Public search, client-rendered (Next.js); no documented public API (STAR shares data only with partners). National-service precedents exist (arbeitsagentur, platsbanken, vdab). Not measured: probing undocumented endpoints was not done |
+| DanishTech (danishtech.co) | 322 jobs, client-rendered, source of the jobs not visible: likely collected from company pages (rule 5). Low priority |
+| TechJob.dk (Ingeniøren) | About 40 ads, engineering. Not worth a provider |
+| Ofir.dk | Gone (HTTP 410) |
+| Graduateland | Now redirects to JobTeaser (student accounts) |
+
+| Source (Portugal) | Verdict |
+|---|---|
+| Landing.jobs, ITJobs.pt, Net-Empregos, Built In | Already providers |
+| StartupHub.ai | Aggregates company career boards (rule 5). Not eligible |
+| Unicorn Factory (municipal startup hub) | No job board |
+| BEP (public sector) | ASP.NET postbacks; low value for tech |
+| Sapo, Expresso, IEFP, Teamlyzer, OLX, emprego.pt | Ruled out earlier (Step 3) |
+
+| Source (European remote) | Verdict |
+|---|---|
+| Remote.co | Not upstream. FlexJobs' sister site; resets every non-browser connection (HTTP/2 reset, even a fetch tool timed out); reported "join to unlock & apply". Not a provider; nothing a plugin can read either |
+| careerhound.io | Not upstream. Paid access ("purchasing", "bought access") to jobs scraped from company career pages: rule 1 and rule 5. Not a provider or plugin. career-ops' ATS providers already read company career pages directly, free |
+| Himalayas | **Already a provider** (`providers/himalayas.mjs`) |
+| Remote Rocketship, JustRemote, Relocate.me | Paid tiers lock most jobs (rule 1); Rocketship and JustRemote also collect from elsewhere (rule 5) |
+| RemoteFirstJobs, Jobgether, Foorilla/infosec-jobs | Collect from other sites (rule 5); Jobgether already retired by santifer as a third-party publisher (#7490, #8147) |
+| EuroTechJobs | Own ads, about 400 (Portugal 11, Denmark 1, remote 36). Eligible as a provider, small |
+| Dynamite Jobs | Own paid employer ads, client-rendered (Firestore), robots disallows `/api/`; mostly LATAM/VA roles. Low value |
+| RemoteWoman | WordPress job feed, curated reposts; small |
+| EU Remote Jobs, Europe Remotely | Still 520 and 403 |
