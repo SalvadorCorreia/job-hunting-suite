@@ -3,6 +3,10 @@
 Follow these in order. Each guide says how long it takes and what you have at the end.
 Only 1 to 3 are needed to start; the rest add automation one piece at a time.
 
+**Trying the suite out (December 2026):** do 1 to 4 and 6 to 8. Skip 5 (its sorting mode
+is not in a career-ops release yet, so it needs a branch checkout) and 10 (in testing).
+Write down every step that confused you or failed, with the command and its output.
+
 | # | Guide | Time | You get |
 |---|---|---|---|
 | 1 | [Install](01-install.md) | 15 min | career-ops running from this folder, your data in `career-data/` |

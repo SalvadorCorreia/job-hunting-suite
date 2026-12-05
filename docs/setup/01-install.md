@@ -22,7 +22,8 @@ bin/career-ops npx playwright install chromium    # for PDF CVs and form filling
 bin/career-ops doctor.mjs
 ```
 
-`doctor.mjs` should end without errors. On Fedora, Arch and other non-Debian systems,
+On a fresh install `doctor.mjs` reports two errors, `cv.md` and `config/profile.yml`
+not found: guide 2 creates them. Anything else it marks ✗ needs fixing now. On Fedora, Arch and other non-Debian systems,
 Chromium may need system libraries from your package manager; `doctor.mjs` says which.
 
 ## Where your data goes

@@ -48,6 +48,7 @@ Wants=network-online.target
 Type=oneshot
 WorkingDirectory=$here
 Environment=PATH=$PATH
+Environment="CAREER_OPS_ROOT=$root"
 ExecStart=$here/bin/career-ops scan.mjs
 $alerts
 Nice=10
@@ -77,6 +78,7 @@ Wants=network-online.target
 Type=oneshot
 WorkingDirectory=$here
 Environment=PATH=$PATH
+Environment="CAREER_OPS_ROOT=$root"
 ExecStart=$here/bin/mailbox-run
 EOF
   cat >"$units/career-ops-mailbox.timer" <<EOF

@@ -34,11 +34,14 @@ fact in them is one you confirmed.
 
 ## Facts that are private or need an OK
 
-- **Never on a CV:** keep it out of `cv.md`. From the career-ops release after v1.41.0,
-  `<!-- visibility: hidden -->` above an entry keeps it in `cv.md` but out of every CV.
-- **Only with your OK per application:** a house rule in `modes/_custom.md` ("ask before
-  using X"). From the next release, `<!-- visibility: ask -->` does it in the CV tools
-  (`--allow-ask=<id>`).
+Put a marker on the first line under the entry's heading in `cv.md` (or
+`article-digest.md`); the fact gate (`verify-cv-facts.mjs`) enforces it, not only the agent.
+
+- **Never on a CV:** `<!-- visibility: hidden -->` keeps the entry in `cv.md` but out of
+  every generated CV.
+- **Only with your OK per application:** `<!-- visibility: ask -->`. The CV tools refuse it
+  unless you allow it for that application (`--allow-ask=<id>`, the heading as a slug).
+  Renaming the heading changes its id.
 
 ## Numbers on your CV
 

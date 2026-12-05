@@ -61,7 +61,8 @@ bin/agent            # your AI CLI inside career-ops, with your data in career-d
 
 ## Updating career-ops
 
-A weekly CI job checks for a new career-ops release and opens a PR that moves the pin. If
+A daily CI job opens a PR that moves the pin to the newest career-ops release, or, between
+releases, to the career-ops `main` commit that merged the owner's newest PR. If
 the suite's tests fail on it, the pin stays where it is until the suite is fixed. Every
 release's changelog is read for new features and plugins to adopt. To take a new pin
 locally: `git pull --recurse-submodules && bin/career-ops npm install`.
