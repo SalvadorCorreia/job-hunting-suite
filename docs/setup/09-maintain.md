@@ -8,7 +8,9 @@ bin/career-ops npm install
 bin/career-ops doctor.mjs
 ```
 
-The pin moves only after the suite's CI passes on the new career-ops release. Plugins
+The pin moves forward to each new career-ops release, and between releases to career-ops
+`main` whenever one of the suite owner's PRs is merged there, so you get those features
+without waiting; it moves only after the suite's CI passes. Pull every few days. Plugins
 installed with `bin/local-plugin` update by running the same command again; registry
 plugins with `bin/career-ops plugins.mjs install <id>`.
 

@@ -79,7 +79,8 @@ The same plan as an Obsidian canvas exists once in the owner's vault, as a snaps
 
 ## 2. What the suite is for
 
-1. **The working folder.** career-ops as a submodule pinned to a release, and the
+1. **The working folder.** career-ops as a submodule pinned to a release (or, between releases, the `main`
+   commit that merged the owner's newest PR, so friends get those features), and the
    career-ops data root in a folder inside the suite (`career-data/`). That folder is in
    the suite's `.gitignore` and never enters the suite's history; it may be its own
    private git repository for backups and history. The privacy hook and CI keep checking

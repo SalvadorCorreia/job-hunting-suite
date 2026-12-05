@@ -22,7 +22,7 @@ Plugins used along the way: [`../plugins.md`](../plugins.md).
 
 - **career-ops**: the job-search system this suite wraps
   ([career-ops-hq/career-ops](https://github.com/career-ops-hq/career-ops)). It lives in
-  `vendor/career-ops`, pinned to a release.
+  `vendor/career-ops`, pinned to a tested version (a release, or a newer `main` commit).
 - **Data root**: `career-data/`, the folder with everything personal: profile, tracker,
   reports, CVs, keys. Git ignores it, so it never enters this repository.
 - **Agent session**: your AI CLI (Claude Code, Codex, ...) opened with `bin/agent`. You

@@ -5,7 +5,7 @@ career-ops does the job search: scanning, evaluation, tailored CVs, the tracker,
 interview prep. The suite adds only what makes career-ops easier to set up and share,
 and the one thing career-ops refuses everywhere:
 
-1. **A working folder.** career-ops as a submodule pinned to a release, and your
+1. **A working folder.** career-ops as a submodule pinned to a tested version, and your
    career-ops data root in `career-data/` inside this folder. `career-data/` is ignored
    by this repo, so your personal data never enters its git history. You may make it its
    own private git repository for backups.
@@ -40,7 +40,7 @@ bin/agent            # your AI CLI inside career-ops, with your data in career-d
 
 | Path | What |
 |---|---|
-| `vendor/career-ops` | career-ops, a git submodule pinned to a release tag |
+| `vendor/career-ops` | career-ops, a git submodule pinned to a release tag or a tested `main` commit |
 | `career-data/` | your data root: profile, tracker, CVs, `.env` keys. Never in this repo |
 | `docs/setup/` | the setup guides, one per part |
 | `bin/agent` | opens your AI CLI in career-ops with your data root |
