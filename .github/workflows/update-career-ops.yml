@@ -47,23 +47,30 @@ jobs:
           CURRENT: ${{ steps.v.outputs.current }}
         run: |
           branch="bump/$LATEST"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
-            echo "PR branch $branch already exists"; exit 0
+          # An open PR is what counts, not the branch: a run that pushed the branch
+          # but failed to open the PR must open it on the next run.
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            echo "PR for $branch already open"; exit 0
           fi
-          git -C vendor/career-ops checkout --quiet "$LATEST"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git add vendor/career-ops
-          git commit -m "chore(deps): career-ops $CURRENT to $LATEST"
-          git push origin "$branch"
+          if ! git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git -C vendor/career-ops checkout --quiet "$LATEST"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$branch"
+            git add vendor/career-ops
+            git commit -m "chore(deps): career-ops $CURRENT to $LATEST"
+            git push origin "$branch"
+          fi
           case "$LATEST" in
             career-ops-v*) notes="https://github.com/career-ops-hq/career-ops/releases/tag/$LATEST" ;;
             *) notes="https://github.com/career-ops-hq/career-ops/compare/$CURRENT...$LATEST" ;;
           esac
-          gh pr create --title "career-ops $LATEST" --body "Moves the pin from \`$CURRENT\` to \`$LATEST\`.
+          if ! gh pr create --head "$branch" --title "career-ops $LATEST" --body "Moves the pin from \`$CURRENT\` to \`$LATEST\`.
 
           Before merging: read what changed for new features to adopt, and for suite code that upstream now covers.
-          $notes"
+          $notes"; then
+            echo "::error::Could not open the PR. If the error above says GitHub Actions is not permitted to create pull requests, turn on Settings > Actions > General > Workflow permissions > 'Allow GitHub Actions to create and approve pull requests', then re-run this workflow."
+            exit 1
+          fi
           # PRs opened with GITHUB_TOKEN do not trigger pull_request workflows; dispatch CI.
           gh workflow run ci.yml --ref "$branch"
