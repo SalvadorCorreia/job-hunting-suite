@@ -16,7 +16,7 @@ should go about it.
 | [Weekly prune](#weekly-prune) | Linux | no | marks closed postings, moves rows to Discarded | new (2026-12-07), not yet run on a real week |
 | [Mail sorting](#mail-sorting) | Linux | yes, one short session a day | labels and archives Gmail threads | works (owner, daily since 2026-12-02); needs a career-ops PR branch until #8303 is released |
 | [Daily reports](#daily-reports) | Linux | yes, about $0.12 a report | writes reports on untrusted postings with every tool allowed | works (owner, since 2026-12-06) |
-| [Auto-apply](#auto-apply) | Linux | no | submits applications, only when you turn sending on | in testing |
+| [Auto-apply](#auto-apply-shelved) | Linux | no | shelved: you press Submit; use career-ops' `apply` mode | shelved (2026-12-07) |
 
 Plugins are not extras: they install into career-ops itself and keep working without
 the kit. The list is in [`plugins.md`](plugins.md).
