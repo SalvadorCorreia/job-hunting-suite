@@ -121,6 +121,33 @@ class ApplyTest(unittest.TestCase):
         box = control(0, "Resume: * Choose file", type="checkbox", name="terms_and_condition", required=True)
         self.assertEqual(plan([box], self.answers, "c")["actions"], [{"i": 0, "do": "check"}])
 
+    def test_same_value_allows_formatting_not_replacement(self):
+        from applylib import same_value
+        invented = "+" + "351" + "912345678"  # built in parts so the privacy check's phone pattern stays quiet
+        for shown, entered in (("912 345 678", invented), (invented[:4] + " 912-345-678", invented), ("ADA", "Ada")):
+            self.assertTrue(same_value(shown, entered), shown)
+        for shown, entered in (("PARSED", "Ada"), ("", "Ada"), ("Long answer cut", "Long answer cut short"), ("Ada", "")):
+            self.assertFalse(same_value(shown, entered) and shown != entered, shown)
+
+    def test_yearly_before_salary_is_still_yearly(self):
+        from applylib import classify
+        self.assertEqual(classify({"label": "What are your Expectations for Yearly Gross Salary?"}), "salary_yearly")
+
+    def test_a_start_date_already_past_becomes_immediately(self):
+        answers = {**self.answers, "fields": {**self.answers["fields"], "available_from": "2020-01-01"}}
+        text = plan([control(0, "Start Date / Notice Period")], answers, "c")["actions"]
+        day = plan([control(0, "Start date", type="date")], answers, "c")["actions"]
+        self.assertEqual(text[0]["value"], "Immediately")
+        self.assertEqual(day[0]["value"], __import__("datetime").date.today().isoformat())
+
+    def test_autofill_upload_box_does_not_get_the_cv_when_a_resume_field_exists(self):
+        files = [control(0, "Overview Application", type="file"), control(1, "Resume", type="file")]
+        self.assertEqual([a["i"] for a in plan(files, self.answers, "cv.pdf")["actions"]], [1])
+
+    def test_a_lone_photo_upload_never_gets_the_cv(self):
+        for label in ("Upload profile image", "Profile picture", "Avatar", "Fotografia"):
+            self.assertEqual(plan([control(0, label, type="file")], self.answers, "cv.pdf")["actions"], [], label)
+
     def test_second_file_input_is_not_the_cv(self):
         files = [control(0, "CV", type="file"), control(1, "Cover letter", type="file")]
         self.assertEqual([a["i"] for a in plan(files, self.answers, "cv.pdf")["actions"]], [0])

@@ -8,7 +8,8 @@ A confirmed send is recorded with career-ops' set-status.mjs: Applied.
 
 Each row ends in one outcome, printed one per line:
   applied       a confirmation page was seen; the tracker row is now Applied
-  filled        filled but not sent (no --submit)
+  filled        filled but not sent (no --submit); with --hold, waiting for you to send it
+  partly_filled some answers did not stay in their fields (the page changed them); nothing was sent
   scanned       read only (--scan): what the form asks and what is unanswered
   needs_answer  a required question has no answer; nothing was sent
   captcha       a captcha is showing; pass --wait-captcha to solve it yourself
@@ -30,6 +31,8 @@ Sending is off by default: --submit also needs `auto_apply: true` in
   bin/apply --scan 12 14                   # what would be entered, nothing typed
   bin/apply 12                             # fill, screenshot, do not send
   bin/apply --submit --wait-captcha 120 12
+  bin/apply --hold 12 14                   # fill each in its own tab; you review and submit
+                                           # each one; a confirmation you reach is recorded
 """
 import argparse
 import json
@@ -37,6 +40,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import date
 from pathlib import Path
 
@@ -54,7 +58,7 @@ except ImportError:
     sys.exit("Playwright is missing. Run scripts/install-apply.sh once.")
 
 sys.path.insert(0, str(SUITE / "scripts"))
-from applylib import find_cv, link_url, load_answers, plan, read_tracker  # noqa: E402
+from applylib import find_cv, link_url, load_answers, plan, read_tracker, same_value  # noqa: E402
 
 CONFIG = Path(os.environ.get("JOB_HUNTING_SUITE_CONFIG") or CONFIG_HOME / "job-hunting-suite/config.yaml")
 PROFILE = Path(os.environ.get("JOB_HUNTING_SUITE_APPLY_PROFILE") or CONFIG_HOME / "job-hunting-suite/apply-profile")
@@ -85,34 +89,42 @@ DEAD = re.compile(r"no longer (active|available|accepting)|j[aá] n[aã]o est[a�
                   r"|applications? (have|has) (ended|closed)|position has been filled|page you requested was not found|doesn.t exist anymore"
                   r"|p[aá]gina n[aã]o encontrada", re.I)
 CAPTCHA = ('iframe[src*="hcaptcha.com"]:not([src*="invisible"])', 'iframe[src*="recaptcha"][src*="anchor"]:not([src*="size=invisible"])',
-           'iframe[src*="challenges.cloudflare.com"]')
+           'iframe[src*="challenges.cloudflare.com"]', 'iframe[src*="captcha-delivery.com"]')
 
 SCAN_JS = r"""() => {
   const say = e => (e ? (e.innerText || e.textContent || '') : '').trim().replace(/\s+/g, ' ');
+  // Web components keep their fields in shadow roots, which querySelectorAll does not enter.
+  const deep = (root, out) => { for (const e of root.querySelectorAll('*')) { out.push(e); if (e.shadowRoot) deep(e.shadowRoot, out); } return out; };
+  const all = deep(document, []);
+  const up = n => n.parentElement || (n.getRootNode && n.getRootNode().host) || null;
+  const byId = (el, id) => { const r = el.getRootNode(); return (r.getElementById ? r.getElementById(id) : null) || document.getElementById(id); };
+  const hostSays = (el, attr) => { for (let h = el.getRootNode().host; h; h = h.getRootNode().host) {
+      const t = h.getAttribute(attr); if (t !== null) return t; } return null; };
   const shown = e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
                        return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
   const near = el => { let n = el;
-    for (let up = 0; up < 4 && n; up++, n = n.parentElement) {
+    for (let k = 0; k < 4 && n; k++, n = up(n)) {
       for (let p = n.previousElementSibling; p; p = p.previousElementSibling) {
         const t = say(p); if (/^(select|selecion)/i.test(t)) continue; if (t && t.length < 200) return t; if (t) break; }
-      const l = n.parentElement && n.parentElement.querySelector(':scope > label, :scope > legend');
+      const l = up(n) && up(n).querySelector(':scope > label, :scope > legend');
       if (l && say(l)) return say(l);
     } return ''; };
   const labelOf = el => {
     if (el.labels && el.labels.length) return say(el.labels[0]);
     const by = el.getAttribute('aria-labelledby');
-    if (by) { const t = by.split(/\s+/).map(i => say(document.getElementById(i))).join(' ').trim(); if (t) return t; }
+    if (by) { const t = by.split(/\s+/).map(i => say(byId(el, i))).join(' ').trim(); if (t) return t; }
     const hint = el.getAttribute('placeholder') || '';
-    return el.getAttribute('aria-label') || (/^(select|search|choose|selecion)/i.test(hint) ? '' : hint) || near(el); };
+    return el.getAttribute('aria-label') || (/^(select|search|choose|selecion|start typing|type to|comece a)/i.test(hint) ? '' : hint)
+      || hostSays(el, 'label') || hostSays(el, 'aria-label') || near(el); };
   const questionOf = el => {
     const g = el.closest('fieldset, [role=radiogroup], [role=group]');
     if (g) { const l = g.querySelector('legend') || document.getElementById(g.getAttribute('aria-labelledby'));
              if (say(l)) return say(l); if (g.getAttribute('aria-label')) return g.getAttribute('aria-label'); }
     let n = el.closest('label') || el; return near(n.parentElement || n); };
   // Markers from an earlier step would make two elements answer to one index.
-  for (const old of document.querySelectorAll('[data-jh]')) old.removeAttribute('data-jh');
+  for (const old of all) if (old.hasAttribute('data-jh')) old.removeAttribute('data-jh');
   const out = []; let i = 0;
-  for (const el of document.querySelectorAll('input, select, textarea')) {
+  for (const el of all.filter(e => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.tagName))) {
     const type = el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'textarea' : (el.type || 'text');
     if (['hidden', 'submit', 'button', 'reset', 'image', 'search'].includes(type)) continue;
     if (/search/i.test(el.id + (el.getAttribute('aria-label') || ''))) continue;
@@ -125,9 +137,22 @@ SCAN_JS = r"""() => {
     out.push({ i: i++, type, name: el.name || '', id: el.id || '', label, role: el.getAttribute('role') || '',
       autocomplete: el.getAttribute('autocomplete') || '', disabled: el.disabled,
       question: (type === 'radio' || type === 'checkbox') ? questionOf(el) : '',
-      required: el.required || el.getAttribute('aria-required') === 'true' || /[*✱]|obrigat[oó]rio|\(required\)/i.test(label)
+      required: el.required || el.getAttribute('aria-required') === 'true' || hostSays(el, 'required') !== null
+        || /[*✱]|obrigat[oó]rio|\(required\)/i.test(label)
         || (type === 'radio' && /[*✱]|obrigat[oó]rio|\(required\)/i.test(questionOf(el))),
       options: type === 'select' ? [...el.options].filter(o => o.value).map(o => say(o)) : [] });
+  }
+  // Yes/No as a pair of toggle buttons over a hidden input (Ashby): one control per pair.
+  const yes = /^(yes|sim)$/i, no = /^(no|n[aã]o)$/i;
+  for (const g of all) {
+    const bs = [...g.children].filter(c => c.tagName === 'BUTTON');
+    if (bs.length !== 2 || !bs.every(b => b.hasAttribute('aria-pressed')) || !yes.test(say(bs[0])) || !no.test(say(bs[1])) || !shown(g)) continue;
+    const input = g.querySelector('input'); const key = input ? (input.name || input.id) : '';
+    const lab = key ? g.getRootNode().querySelector(`label[for="${CSS.escape(key)}"]`) : null;
+    const label = lab ? say(lab) : near(g);
+    g.setAttribute('data-jh', i);
+    out.push({ i: i++, type: 'yesno', name: key, id: '', label, role: '', autocomplete: '', disabled: false, question: label,
+      required: !!(lab && /required/i.test(lab.className)) || /[*✱]|obrigat[oó]rio|\(required\)/i.test(label), options: ['Yes', 'No'] });
   }
   return out; }"""
 
@@ -205,6 +230,31 @@ def wait_for_user(page, seconds):
     return False
 
 
+def wait_for_form(page, seconds):
+    """Let the user clear a bot check by hand. Return True once a form shows."""
+    print(f"  waiting for you: clear the check in the browser ({seconds}s)", flush=True)
+    for _ in range(seconds // 2):
+        page.wait_for_timeout(2000)
+        if not has_captcha(page) and find_form(page)[0]:
+            return True
+    return False
+
+
+def unstuck(frame, actions):
+    """The fill actions whose value the page changed afterwards (a resume parser filling
+    from the CV, a script resetting a field, a length limit cutting an answer)."""
+    lost = []
+    for action in actions:
+        if action["do"] != "fill":
+            continue
+        try:
+            if not same_value(frame.locator(f'[data-jh="{action["i"]}"]').input_value(timeout=2000), action["value"]):
+                lost.append(action)
+        except PlaywrightError:
+            lost.append(action)
+    return lost
+
+
 def click_submit(frame, page):
     """Click the form's own submit button. A page often has other "apply" buttons."""
     own = frame.locator('form:has([data-jh]) button[type="submit"]:visible, form:has([data-jh]) input[type="submit"]:visible')
@@ -248,11 +298,11 @@ def apply_action(frame, action, page):
     item = frame.locator(f'[data-jh="{action["i"]}"]')
     match action["do"]:
         case "file":
-            item.set_input_files(action["value"])
+            item.set_input_files(action["value"], timeout=15000)
         case "fill":
-            item.fill(action["value"])
+            item.fill(action["value"], timeout=8000)
         case "select":
-            item.select_option(label=action["value"])
+            item.select_option(label=action["value"], timeout=8000)
         case "check":
             # Styled boxes can swallow a forced check, so confirm it and click the label instead.
             try:
@@ -263,11 +313,33 @@ def apply_action(frame, action, page):
                 frame.locator(f'label:has([data-jh="{action["i"]}"]), label[for="{item.get_attribute("id") or "-"}"]').first.click(timeout=4000)
             if not item.is_checked():
                 raise PlaywrightError(f"could not tick {action['i']}")
+        case "yesno":
+            word = r"^\s*(yes|sim)\s*$" if action["value"] == "yes" else r"^\s*(no|n[aã]o)\s*$"
+            button = item.locator("button[aria-pressed]").filter(has_text=re.compile(word, re.I)).first
+            button.click(timeout=8000)
+            if button.get_attribute("aria-pressed") != "true":
+                raise PlaywrightError(f"could not choose {action['value']} for {action['i']}")
         case "combo":
-            item.click()
-            item.fill(action["value"])
-            page.wait_for_timeout(500)
-            frame.get_by_role("option", name=re.compile(re.escape(action["value"]), re.I)).first.click(timeout=3000)
+            # Place pickers suggest "Coimbra, Coimbra, Portugal" for "Coimbra, Portugal", or
+            # an English name for a local one. Type the first part; take a suggestion in the
+            # same country, preferring one that names the place. Never one in another country.
+            parts = [p.strip() for p in action["value"].split(",") if p.strip()]
+            typed, country = parts[0], parts[-1] if len(parts) > 1 else None
+            item.click(timeout=8000)
+            item.fill(typed, timeout=8000)
+            options = frame.get_by_role("option")
+            options.first.wait_for(timeout=6000)
+            page.wait_for_timeout(500)  # let the list finish arriving
+            names = [options.nth(n).inner_text(timeout=2000) for n in range(min(options.count(), 20))]
+            pick = None
+            if country:
+                same = [n for n, t in enumerate(names) if country.lower() in t.lower()]
+                pick = next((n for n in same if typed.lower() in names[n].lower()), same[0] if same else None)
+            else:
+                pick = next((n for n, t in enumerate(names) if typed.lower() in t.lower()), None)
+            if pick is None:
+                raise PlaywrightError(f"no suggestion fits {action['value']}")
+            options.nth(pick).click(timeout=3000)
 
 
 def form_signature(controls):
@@ -283,9 +355,11 @@ def run_job(page, url, cv, answers, args, shot):
         return {"outcome": blocked[0], "detail": blocked[1]}
     if has_login(page):
         return {"outcome": "login", "detail": page.url}
+    if args.hold and has_captcha(page) and not wait_for_form(page, 300):
+        return {"outcome": "captcha", "detail": "the check was not cleared in time"}
     frame, controls = find_form(page)
     if not frame:
-        return {"outcome": "no_form", "detail": page.url}
+        return {"outcome": "captcha" if has_captcha(page) else "no_form", "detail": page.url}
 
     free_text = False
     for _step in range(4):
@@ -300,11 +374,44 @@ def run_job(page, url, cv, answers, args, shot):
                     "would_enter": entered, "left_empty": skipped}
         if decided["missing"]:
             return {"outcome": "needs_answer", "detail": decided["missing"]}
-        for action in decided["actions"]:
+        if _step == 0 and not decided["actions"]:
+            return {"outcome": "no_form", "detail": f"{len(controls)} field(s) found, none it can answer: {page.url}"}
+        # Uploads first: one can start a resume parser that redraws the form, which drops the
+        # field markers and may refill fields. Then scan again and fill on the redrawn form.
+        files = [a for a in decided["actions"] if a["do"] == "file"]
+        rest = [a for a in decided["actions"] if a["do"] != "file"]
+        for action in files:
             apply_action(frame, action, page)
+        if files and rest:
+            page.wait_for_timeout(2500)
+            again_frame, again_controls = find_form(page)
+            if again_frame:
+                frame, controls = again_frame, again_controls
+                again = plan(controls, answers, cv)
+                if again["missing"]:
+                    return {"outcome": "needs_answer", "detail": again["missing"]}
+                rest = [a for a in again["actions"] if a["do"] != "file"]
+        failed = []
+        for action in rest:
+            try:
+                apply_action(frame, action, page)
+            except PlaywrightError:
+                failed.append(action)
+        # A parser can still overwrite fields: check, refill once, check again.
+        page.wait_for_timeout(1500)
+        for action in unstuck(frame, rest):
+            try:
+                apply_action(frame, action, page)
+            except PlaywrightError:
+                pass
+        page.wait_for_timeout(1000)
+        lost = unstuck(frame, rest) + [a for a in failed if a["do"] != "fill"]
         page.screenshot(path=str(shot), full_page=True)
+        if lost:
+            by_index = {c["i"]: c for c in controls}
+            return {"outcome": "partly_filled", "detail": [by_index[a["i"]]["label"] or by_index[a["i"]]["name"] for a in lost]}
         if not args.submit:
-            return {"outcome": "filled", "detail": str(shot)}
+            return {"outcome": "filled", "detail": str(shot), "free_text": free_text}
         if has_captcha(page):
             if not args.wait_captcha:
                 return {"outcome": "captcha", "detail": "filled; rerun with --wait-captcha"}
@@ -316,6 +423,7 @@ def run_job(page, url, cv, answers, args, shot):
             return {"outcome": "no_form", "detail": "no usable submit button: missing, or disabled after filling"}
         settle(page)
         page.wait_for_timeout(1500)
+        page.screenshot(path=str(shot.with_name(shot.stem + "-sent.png")), full_page=True)
         text = body_text(page)
         if CONFIRMED.search(text):
             return {"outcome": "applied", "detail": CONFIRMED.search(text).group(0), "free_text": free_text}
@@ -351,15 +459,52 @@ def checkout():
     return Path(os.environ.get("CAREER_OPS_CHECKOUT") or SUITE / "vendor/career-ops")
 
 
-def record(root, number, url, result):
+def record(root, number, url, result, by="bin/apply"):
     """Mark the row Applied through career-ops' own writer. Returns an error or None."""
-    note = f"sent by bin/apply {date.today().isoformat()}; confirmation: {result['detail']}"
+    note = f"sent by {by} {date.today().isoformat()}; confirmation: {result['detail']}"
     if result.get("free_text"):
         note += "; free text sent"
     env = {**os.environ, "CAREER_OPS_ROOT": str(root)}
     out = subprocess.run(["node", "set-status.mjs", "--row", str(number), "applied", "--expect-status", "evaluated",
                           f"--note={note}"], cwd=checkout(), env=env, capture_output=True, text=True)
     return None if out.returncode == 0 else (out.stderr or out.stdout).strip().splitlines()[-1:]
+
+
+def watch(browser, held, root, results, minutes):
+    """Wait while the user reviews and sends each held tab. A confirmation that shows
+    after the fill (new text, or the same text on a new page) is recorded as Applied."""
+    print("Review each tab and click Submit yourself; sent ones are recorded. Close the browser when done.", flush=True)
+    deadline = time.time() + minutes * 60 if minutes else None
+    while held and (deadline is None or time.time() < deadline):
+        try:
+            if not browser.pages:
+                break
+            held[0]["page"].wait_for_timeout(2000) if not held[0]["page"].is_closed() else time.sleep(2)
+        except PlaywrightError:
+            break
+        for job in list(held):
+            if job["page"].is_closed():
+                print(f"{'closed':13} {job['label']:50} tab closed; not recorded", flush=True)
+                held.remove(job)
+                continue
+            try:
+                text = body_text(job["page"])
+            except PlaywrightError:
+                continue
+            match = CONFIRMED.search(text)
+            if match and (not job["seen"] or job["page"].url != job["at"]):
+                result = {"outcome": "applied", "detail": match.group(0), "free_text": job["result"].get("free_text")}
+                error = record(root, job["number"], job["url"], result, by="you (bin/apply --hold)")
+                if error:
+                    result["detail"] += f"; NOT RECORDED, set it by hand: {error}"
+                print(f"{'applied':13} {job['label']:50} {result['detail']}", flush=True)
+                job["entry"].update(result)
+                held.remove(job)
+            elif VERIFY.search(job["page"].url + "\n" + text) and not job.get("told"):
+                job["told"] = True
+                print(f"{'verify_email':13} {job['label']:50} finish it from the email; not recorded", flush=True)
+    for job in held:
+        print(f"{'filled':13} {job['label']:50} no confirmation seen; not recorded", flush=True)
 
 
 def main():
@@ -370,9 +515,15 @@ def main():
     parser.add_argument("--wait-captcha", type=int, default=0, metavar="SEC", help="give you this long to solve a captcha and send")
     parser.add_argument("--login", metavar="URL", help="open a site so you can sign in by hand, then exit")
     parser.add_argument("--url", action="append", default=[], help="with --scan: read this page, no tracker row needed")
+    parser.add_argument("--hold", action="store_true", help="fill each form in its own tab and keep the browser open: you review and submit; a confirmation page you reach is recorded")
+    parser.add_argument("--hold-minutes", type=float, default=0, metavar="MIN", help="with --hold: stop waiting after this long (default: until you close the browser)")
     parser.add_argument("--headless", action="store_true", help="only with --scan")
     parser.add_argument("--report", help="also write the results as JSON")
     args = parser.parse_args()
+    if args.hold and (args.submit or args.scan or args.headless):
+        parser.error("--hold fills only: you submit yourself, so it does not combine with --submit, --scan or --headless")
+    if args.hold_minutes and not args.hold:
+        parser.error("--hold-minutes needs --hold")
     if args.headless and not args.scan:
         parser.error("--headless needs --scan: you must be able to see anything that gets filled")
     if args.url and not args.scan:
@@ -392,7 +543,7 @@ def main():
     shots.mkdir(parents=True, exist_ok=True)
 
     PROFILE.mkdir(parents=True, exist_ok=True)
-    results = []
+    results, held = [], []
     with sync_playwright() as pw:
         browser = pw.chromium.launch_persistent_context(str(PROFILE), channel="chrome",
                                                         headless=args.headless or bool(os.environ.get("JOB_HUNTING_SUITE_APPLY_TEST")),
@@ -426,7 +577,13 @@ def main():
             else:
                 try:
                     shot = shots / f"{number:03d}-{date.today().isoformat()}.png"
+                    if args.hold and held:
+                        page = browser.new_page()
                     result = run_job(page, url, cv or "cv.pdf", answers, args, shot)
+                    if args.hold and result["outcome"] in ("filled", "partly_filled"):
+                        held.append({"number": number, "label": label, "url": url, "page": page, "at": page.url,
+                                     "seen": bool(CONFIRMED.search(body_text(page))), "result": result,
+                                     "entry": None})
                 except (PlaywrightError, PlaywrightTimeout) as err:
                     result = {"outcome": "no_form", "detail": str(err).splitlines()[0][:160]}
             if result["outcome"] == "applied":
@@ -435,7 +592,14 @@ def main():
                     result["detail"] += f"; NOT RECORDED, set it by hand: {error}"
             print(f"{result['outcome']:13} {label:50} {result['detail']}", flush=True)
             results.append({"row": number, "url": url, **result})
-        browser.close()
+            if held and held[-1]["number"] == number and held[-1]["entry"] is None:
+                held[-1]["entry"] = results[-1]
+        if held:
+            watch(browser, held, root, results, args.hold_minutes)
+        try:
+            browser.close()
+        except PlaywrightError:
+            pass
     if args.report:
         Path(args.report).write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
 

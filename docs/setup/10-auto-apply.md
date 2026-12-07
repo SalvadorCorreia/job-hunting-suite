@@ -38,7 +38,7 @@ scripts/install-apply.sh      # Playwright in ~/.local/share/job-hunting-suite/v
 
 ## 2. Your answer sheet
 
-The answer sheet is `career-data/data/application-answers.md`. It has three parts:
+The answer sheet is `data/application-answers.md` in your data folder. It has three parts:
 
 - Front matter: one line per common field (`first_name`, `email`, `phone`, `city`,
   `salary_yearly`, `available_from`, `english_level`, `linkedin`, ...). Leave a field
@@ -82,13 +82,31 @@ bin/apply --scan 12           # tracker row 12: what each field would get, what 
 bin/apply 12                  # fill it in a visible browser, take a screenshot, do not send
 ```
 
-Screenshots go to `career-data/logs/apply/`. Each scan prints a list of missing
+Screenshots go to `logs/apply/` in your data folder. Each scan prints a list of missing
 answers. Add them to the answer sheet and scan again.
 
 Sites that need an account: sign in once with `bin/apply --login https://site/`, then
 close the window. The tool keeps that session in its own profile.
 
-## 4. Turn sending on
+## 4. Fill, then you press Submit (no opt-in needed)
+
+```sh
+bin/apply --hold 12 14 15             # each form in its own tab, filled
+bin/apply --hold --hold-minutes 30 12  # stop waiting after 30 minutes
+```
+
+Each form opens in its own tab of the tool's browser, filled. You check each one, fix
+anything you want, and press Submit yourself. A security code the site emails, or a
+bot check, is yours to finish in that tab. While the browser is open, the tool watches
+the tabs: when a tab reaches a confirmation page, it marks that row **Applied**, with a
+note saying you sent it. A tab you close without sending stays **Evaluated**. Close the
+browser when you are done.
+
+Some sites refuse a browser that a program controls (Ashby can treat the submission as
+spam; SmartRecruiters can show a bot check instead of the form). If a site refuses,
+apply in your normal browser and set the status by hand.
+
+## 5. Turn sending on
 
 Add this line to `~/.config/job-hunting-suite/config.yaml`:
 

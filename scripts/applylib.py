@@ -10,6 +10,7 @@ The name/id hints for Greenhouse, Lever and Dover are adapted from Autofill-Jobs
 (MIT, see scripts/vendor/LICENSE-Autofill-Jobs).
 """
 import re
+from datetime import date
 import unicodedata
 from pathlib import Path
 
@@ -84,7 +85,7 @@ FIELD_RULES = [
     ("gender", r"gender|genero|\bsexo\b"),
     ("marital_status", r"marital|personal status|estado civil"),
     ("salary_yearly", r"(salar|remunerac|compensation|\bpay\b).*(annual|year|anual|\bano\b)"
-                      r"|(annual|anual).*(salar|remunerac|compensation)"),
+                      r"|(yearly|annual|anual|per year|por ano).*(salar|remunerac|compensation|\bpay\b)"),
     ("salary_monthly", r"salar|remunerac|compensation|pretens"),
     ("available_from", r"availab(le|ility) (from|date)|start date|earliest|data de inicio|disponibilidade|notice period"),
     ("years_experience", r"years?.*experience|anos de experiencia|experience.*years?"),
@@ -100,7 +101,7 @@ FIELD_RULES = [
     # this label never gets the CV; a required one stops the job.
     ("other_document", r"transcript|diploma|certificate of|certificado|grade report|record of grades|"
                        r"passport|passaporte|identity (card|document)|\bid card\b|cartao de cidadao|"
-                       r"documento de identificacao|\bphoto\b|\bfoto\b|work sample"),
+                       r"documento de identificacao|\bphoto\b|\bfoto\b|fotografia|\bimage\b|\bimagem\b|picture|avatar|work sample"),
 ]
 RULES = [(key, re.compile(rx)) for key, rx in FIELD_RULES]
 # A box that also states a fact about the person is not a plain consent, even when it
@@ -192,6 +193,17 @@ def match_option(answer, options):
     return None
 
 
+def same_value(shown, entered):
+    """True when a field still holds what was entered, allowing for the formatting a
+    page adds (spaces, dashes, a dropped country code); False when it was replaced
+    or cut short."""
+    a, b = (re.sub(r"[^0-9a-z@]", "", norm(v)) for v in (shown or "", entered or ""))
+    if a == b:
+        return True
+    short, long_ = sorted((a, b), key=len)
+    return len(short) >= 6 and long_.endswith(short) and long_[:-len(short)].isdigit() and len(long_) - len(short) <= 4
+
+
 def plan(controls, answers, cv_path):
     """Return {"actions": [...], "missing": [questions], "free_text": bool}."""
     actions, missing, used_free_text = [], [], False
@@ -211,8 +223,21 @@ def plan(controls, answers, cv_path):
 
         if kind == "file":
             key = classify(control)
-            if key == "cv" or (key is None and not any(c.get("type") == "file" and c["i"] < index for c in controls)):
+            # An unlabelled upload gets the CV only when it is the first and no field is the CV
+            # itself: Ashby's "autofill from resume" box would rewrite the form from it.
+            cv_field = any(c.get("type") == "file" and classify(c) == "cv" for c in controls)
+            if key == "cv" or (key is None and not cv_field
+                               and not any(c.get("type") == "file" and c["i"] < index for c in controls)):
                 actions.append({"i": index, "do": "file", "value": str(cv_path)})
+            elif required:
+                missing.append(label)
+            continue
+
+        if kind == "yesno":  # only a stored answer decides; nothing is guessed
+            answer, free = answer_for(label, classify(control), answers)
+            choice = {"yes": "yes", "sim": "yes", "true": "yes", "no": "no", "nao": "no", "false": "no"}.get(norm(answer or ""))
+            if choice:
+                actions.append({"i": index, "do": "yesno", "value": choice})
             elif required:
                 missing.append(label)
             continue
@@ -261,6 +286,9 @@ def plan(controls, answers, cv_path):
         if answer is None and key == "postal_city":
             code, city = answers["fields"].get("postal_code"), answers["fields"].get("city")
             answer = f"{code} {city}" if code and city else None
+        if key == "available_from" and answer and re.fullmatch(r"\d{4}-\d{2}-\d{2}", answer) \
+                and answer < date.today().isoformat():
+            answer = date.today().isoformat() if kind == "date" else "Immediately"  # a date already past
         if key in ("skip", "cover_letter") and answer is None:
             if required:
                 missing.append(label)
