@@ -17,20 +17,20 @@ Ask the agent to apply ("apply to #12", `apply` mode). It:
 Answers you give once are saved in the report and reused for the next form. Applying by
 email instead: the `email` mode drafts the message; it never sends it.
 
-Auto-submit is not part of career-ops. The suite plans an opt-in one (roadmap phase 6);
-until then, Submit is always yours.
+Auto-submit is not part of career-ops, by design. The kit has an opt-in one, in
+testing: [10. Auto-apply](10-auto-apply.md) and [`../extras.md`](../extras.md).
 
 ## The tracker
 
-- `career-data/data/applications.md`: one row per posting, with status, report, CV and
+- `data/applications.md` in your data folder: one row per posting, with status, report, CV and
   link. The dashboard shows the same.
 - Change a status without the agent:
-  `bin/career-ops set-status.mjs <# or company> <state> --note "..."`. States:
+  `node set-status.mjs <# or company> <state> --note "..."`. States:
   Evaluated, Applied, Responded, Assessment, Interview, Offer, Rejected, Discarded.
-- Follow-ups: `bin/career-ops followup-cadence.mjs` lists who to chase and when.
+- Follow-ups: `node followup-cadence.mjs` lists who to chase and when.
 - Employer replies: with [5. Mail](05-mail.md) part E, proposed status changes wait in
-  `bin/career-ops reply-watch.mjs` for your yes.
+  `node reply-watch.mjs` for your yes.
 - Applications from a spreadsheet or another tracker:
-  `bin/career-ops import-tracker.mjs export.csv` (dry run first, then `--confirm`).
+  `node import-tracker.mjs export.csv` (dry run first, then `--confirm`).
 
 Next: [8. Interviews](08-interviews.md).

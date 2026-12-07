@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install the daily runs as systemd user timers (Linux). macOS and Windows:
-# vendor/career-ops/docs/AUTOMATION.md.
+# docs/AUTOMATION.md in career-ops.
 #
 # Usage: bin/install-schedule [--scan HH:MM] [--verify] [--mailbox HH:MM] [--no-mailbox]
 #                             [--prune HH:MM] [--close-stale] [--no-prune] [--nix] [--remove]
@@ -56,6 +56,9 @@ fi
 
 mkdir -p "$units"
 root="$("$here/bin/data-root")"
+# The timers keep the career-ops folder and the data folder of the day they were
+# installed; run this again after moving either.
+co="$("$here/bin/career-ops-dir")"
 run="" path="$PATH"
 if $nix; then
   command -v nix >/dev/null || { echo "--nix needs the nix command on PATH" >&2; exit 1; }
@@ -65,7 +68,8 @@ if $nix; then
   path="$(tr ':' '\n' <<<"$PATH" | grep -v '^/nix/store/' | paste -sd: -)"
 fi
 env="Environment=\"PATH=$path\"
-Environment=\"CAREER_OPS_ROOT=$root\""
+Environment=\"CAREER_OPS_ROOT=$root\"
+Environment=\"CAREER_OPS_CHECKOUT=$co\""
 
 timer() { # name description OnCalendar
   cat >"$units/$1.timer" <<EOF

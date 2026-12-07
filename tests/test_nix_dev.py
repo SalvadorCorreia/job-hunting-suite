@@ -16,7 +16,10 @@ class NixDevTest(unittest.TestCase):
                 f'printf "%s\\n" "$@"; }} > "{out}"\n')
             fake.chmod(0o755)
             env = {**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}",
-                   "LD_LIBRARY_PATH": "/nix/store/other-alsa-lib/lib"}
+                   "LD_LIBRARY_PATH": "/nix/store/other-alsa-lib/lib",
+                   # No kit config, so bin/career-ops-dir falls back to the submodule.
+                   "JOB_HUNTING_SUITE_CONFIG": str(Path(tmp) / "none.yaml")}
+            env.pop("CAREER_OPS_CHECKOUT", None)
             done = subprocess.run(["bash", str(SCRIPT), "bin/career-ops", "doctor.mjs"],
                                   env=env, capture_output=True, text=True)
             self.assertEqual(done.returncode, 0, done.stderr)

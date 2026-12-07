@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Print the career-ops checkout the kit's tools run.
+# Order: $CAREER_OPS_CHECKOUT, then `career_ops:` in the suite config (your own
+# install, docs/setup/01-install.md), then the vendor/career-ops submodule when it is
+# checked out (the version the kit is tested with).
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+config="${JOB_HUNTING_SUITE_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/job-hunting-suite/config.yaml}"
+dir="${CAREER_OPS_CHECKOUT:-}"
+if [[ -z "$dir" && -f "$config" ]]; then
+  dir="$(sed -n 's/^career_ops:[[:space:]]*//p' "$config" | head -1)"
+fi
+dir="${dir/#\~/$HOME}"
+if [[ -z "$dir" && -f "$here/vendor/career-ops/path-resolver.mjs" ]]; then
+  dir="$here/vendor/career-ops"
+fi
+if [[ -z "$dir" || ! -f "$dir/path-resolver.mjs" ]]; then
+  echo "No career-ops checkout found${dir:+ at $dir}. Install career-ops (docs/setup/01-install.md), then tell the kit where it is:" >&2
+  echo "  mkdir -p \"$(dirname "$config")\" && echo 'career_ops: ~/career-ops' >> \"$config\"" >&2
+  exit 1
+fi
+cd "$dir" && pwd

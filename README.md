@@ -1,68 +1,69 @@
 # Job Hunting Suite
 
-A ready-to-share setup around [career-ops](https://github.com/career-ops-hq/career-ops).
+A starter kit for [career-ops](https://github.com/career-ops-hq/career-ops).
 career-ops does the job search: scanning, evaluation, tailored CVs, the tracker,
-interview prep. The suite adds only what makes career-ops easier to set up and share,
-and the one thing career-ops refuses everywhere:
+interview prep. You install it yourself and keep it; this kit gets you from nothing to
+a working setup quickly, and offers a few extras on top.
 
-1. **A working folder.** career-ops as a submodule pinned to a tested version, and your
-   career-ops data root in `career-data/` inside this folder. `career-data/` is ignored
-   by this repo, so your personal data never enters its git history. You may make it its
-   own private git repository for backups.
-2. **A curated plugin set.** The career-ops plugins worth using, with what each is for,
-   how to install and configure it, and, for any that needs an API key, how to get a free
-   one.
-3. **Setup guides career-ops lacks**, starting with the mail setup: a `+jobs` address,
-   forwarding to a separate mailbox the agent reads, labels and alerts.
-4. **Auto-apply, opt-in and off by default.** It ships only once it is at least as good
-   as career-ops' own `apply` on the same forms.
+1. **A setup path** ([`docs/setup/`](docs/setup/README.md)): install career-ops, gather
+   what you have (CV, LinkedIn, diplomas, GitHub, what other AIs know about you), build
+   a profile where every fact is one you confirmed, set up searches and daily runs,
+   then mail, CVs, applications and interviews.
+2. **Plugin suggestions** ([`docs/plugins.md`](docs/plugins.md)): every career-ops
+   plugin, with what it does, who it suits and why, what it costs (free keys where one
+   is needed) and what it sends out. Suggestions only: nothing is installed without
+   your yes.
+3. **Extras you can turn on and off** ([`docs/extras.md`](docs/extras.md)): Linux
+   timers that catch up after sleep, a weekly prune of closed postings, unattended mail
+   sorting, daily reports on the best new postings, and auto-apply (in testing). Each
+   says what it costs and what it does on its own. Your agent can switch them for you
+   ([`docs/agent-guide.md`](docs/agent-guide.md)).
+4. **Notes for career-ops** ([`docs/onboarding-findings.md`](docs/onboarding-findings.md)):
+   what the kit adds that might suit every career-ops user, to be proposed upstream.
 
-Everything else, including features career-ops lacks, is contributed to career-ops
-itself, as PRs or registry plugins. The plan and the list of contributions:
-[`docs/roadmap.md`](docs/roadmap.md).
-
-**Status (2026-12-02):** items 1 to 3 work and are in daily use; item 4 is planned
-(roadmap phase 6).
+If you use no extra, you can delete the kit once you are set up: career-ops and your
+data do not need it. Features career-ops lacks are contributed to career-ops itself;
+the plan and the contributions: [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Start here
 
-**[`docs/setup/`](docs/setup/README.md)**: nine short guides, in order, from install to
-interviews. Only the first three are needed to start.
+**[`docs/setup/`](docs/setup/README.md)**: ten short guides, in order. Only the first
+three are needed to start.
 
 ```sh
-git clone --recurse-submodules https://github.com/SalvadorCorreia/job-hunting-suite
-cd job-hunting-suite
-bin/career-ops npm install && bin/career-ops doctor.mjs
-bin/agent            # your AI CLI inside career-ops, with your data in career-data/
+cd ~ && npx @santifer/career-ops init       # career-ops, in ~/career-ops
+git clone https://github.com/SalvadorCorreia/job-hunting-suite ~/job-hunting-suite
+mkdir -p ~/.config/job-hunting-suite
+echo "career_ops: ~/career-ops" >> ~/.config/job-hunting-suite/config.yaml
 ```
+
+These are [guide 1](docs/setup/01-install.md)'s commands; the guide has the rest (the
+browser, `doctor.mjs`) and says what each step does.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `vendor/career-ops` | career-ops, a git submodule pinned to a release tag or a tested `main` commit |
-| `career-data/` | your data root: profile, tracker, CVs, `.env` keys. Never in this repo |
-| `docs/setup/` | the setup guides, one per part |
-| `bin/agent` | opens your AI CLI in career-ops with your data root |
-| `bin/career-ops` | runs a career-ops script or npm command with your data root |
-| `bin/data-root` | prints the data root: `$CAREER_OPS_ROOT`, `data_root` in the config, else `career-data/` |
-| `bin/local-plugin` | installs or updates a plugin from its git repository into `plugins.local/` and trusts it |
-| `bin/gmail-token` | gets the Gmail refresh token for the mail plugins |
-| `bin/install-schedule` | daily timers (Linux): the scan, job alerts, `bin/mailbox-run` |
-| `bin/mailbox-run` | sorts application mail with career-ops' `mailbox` mode, unattended |
-| `bin/apply` | opt-in auto-apply: fills forms from stored answers, sends only with `auto_apply: true` (in testing) |
-| `docs/plugins.md` | the curated plugin list |
-| `docs/roadmap.md` | the plan: what career-ops covers, contributions, phases |
-| `docs/sources-inventory.md` | research on European job sources for career-ops providers |
-| `docs/career-ops-notes.md` | notes on career-ops' layers, data contract and contribution rules |
-| `scripts/applylib.py`, `scripts/install-apply.sh` | `bin/apply`'s form decisions and its Playwright install |
-| `scripts/privacy-check.py` | blocks personal data and secrets; CI and a pre-commit hook run it |
-| `docs/archive/` | how the suite got here: the move from the owner's earlier tool |
+| `docs/setup/` | the setup path, one guide per part |
+| `docs/extras.md` | the extras: what each does, on and off |
+| `docs/agent-guide.md` | instructions for an AI agent that sets you up or switches extras |
+| `docs/plugins.md` | the plugin list |
+| `docs/onboarding-findings.md` | what the kit adds, and what to propose to career-ops |
+| `docs/roadmap.md` | the plan |
+| `bin/career-ops-dir`, `bin/data-root` | print your career-ops folder and your data folder |
+| `bin/agent`, `bin/career-ops` | your AI CLI, or one career-ops script, with your data, from any folder |
+| `bin/local-plugin`, `bin/gmail-token` | install a plugin from its repository; get the Gmail token for the mail plugins |
+| `bin/install-schedule`, `bin/mailbox-run`, `bin/evaluate-run` | extras: the daily timers, mail sorting, daily reports |
+| `bin/apply`, `scripts/applylib.py`, `scripts/install-apply.sh` | extra: auto-apply (in testing) |
+| `bin/nix-dev` | NixOS: run a command inside career-ops' dev shell |
+| `vendor/career-ops` | the career-ops version the kit's CI tests against (a submodule; you don't need it) |
+| `scripts/privacy-check.py` | blocks personal data and secrets in this repo; CI and a pre-commit hook run it |
+| `docs/research/` | the owner's research about career-ops: European job sources, career-ops' internals |
+| `docs/archive/` | before career-ops: the owner's earlier tool and the move from it; history only |
 
-## Updating career-ops
+## Keeping up with career-ops
 
-A daily CI job opens a PR that moves the pin to the newest career-ops release, or, between
-releases, to the career-ops `main` commit that merged the owner's newest PR. If
-the suite's tests fail on it, the pin stays where it is until the suite is fixed. Every
-release's changelog is read for new features and plugins to adopt. To take a new pin
-locally: `git pull --recurse-submodules && bin/career-ops npm install`.
+A daily CI job opens a PR that moves `vendor/career-ops` to the newest career-ops
+release, or between releases to the career-ops `main` commit that merged the owner's
+newest PR, and the kit's tests run on it. A red PR means the kit needs fixing, fast.
+Your own career-ops updates itself (`npm run update`, [guide 9](docs/setup/09-maintain.md)).
