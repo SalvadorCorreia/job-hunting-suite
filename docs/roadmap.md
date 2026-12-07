@@ -72,8 +72,8 @@ From the 2026-11-29 plan:
 - **Done:** the profile, the searches and daily scan, the applications and the mail
   sorting all run on career-ops (old phases 1 to 4). job-hunter's timers are off and it
   is tagged `retired-2026-12-02`.
-- **Waiting on the owner (D2):** deleting the vault and archiving the job-hunter repo
-  on GitHub. The vault archive is made and checked.
+- **D2 done (2026-12-02):** the vault is deleted (its archive was made and checked first)
+  and the job-hunter repo is archived on GitHub.
 - **The owner's own setup runs on its own career-ops install** since 2026-12-07
   (phase K5): a clone of career-ops at the kit's tested `main` commit, the data in a
   folder of its own next to it, and the kit folder holding nothing personal. Mail
@@ -211,8 +211,7 @@ Job sources still missing upstream, and the research behind them:
   of a reliable automatic Submit: 10 to 15% (bot checks and spam protection are the
   sites' decision; no existing tool sends reliably). `docs/auto-apply-research.md`.
 - **D1 (2026-11-29), replaced by D5.** Auto-submit as an opt-in kit extra after a parity gate.
-- **Open, D2. Deleting the vault and archiving job-hunter:** the archive is made;
-  waiting on the owner's OK.
+- **D2 (2026-12-02), done.** The vault deleted, job-hunter archived on GitHub.
 - **Later, L1. Antigravity for unattended runs.** Run the evaluation step with `agy -p`
   to use the owner's Antigravity quota. Check first: `agy` has no per-tool allowlist
   (only `--dangerously-skip-permissions`, `--mode`, `--sandbox`, `--settings`), and these
