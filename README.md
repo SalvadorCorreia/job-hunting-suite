@@ -56,8 +56,8 @@ browser, `doctor.mjs`) and says what each step does.
 | `bin/nix-dev` | NixOS: run a command inside career-ops' dev shell |
 | `vendor/career-ops` | the career-ops version the kit's CI tests against (a submodule; you don't need it) |
 | `scripts/privacy-check.py` | blocks personal data and secrets in this repo; CI and a pre-commit hook run it |
-| `docs/sources-inventory.md`, `docs/career-ops-notes.md` | the owner's research on European job sources and on career-ops' internals |
-| `docs/archive/` | how the kit got here: the move from the owner's earlier tool |
+| `docs/research/` | the owner's research about career-ops: European job sources, career-ops' internals |
+| `docs/archive/` | before career-ops: the owner's earlier tool and the move from it; history only |
 
 ## Keeping up with career-ops
 

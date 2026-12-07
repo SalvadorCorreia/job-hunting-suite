@@ -4,7 +4,9 @@ A starter kit for [career-ops](https://github.com/career-ops-hq/career-ops): a s
 path, a plugin list, extras a user can turn on and off (including opt-in auto-apply),
 and notes on what to propose to career-ops. Users install career-ops themselves and
 keep it; the kit is disposable. The plan is `docs/roadmap.md`; the user-facing start is
-`docs/setup/README.md`.
+`docs/setup/README.md`. Current docs are `docs/setup/`, `docs/*.md` and
+`docs/research/` (dated notes about career-ops); `docs/archive/` is the pre-career-ops
+era, history only.
 
 If you were opened here to set a user up or to switch an extra, not to work on the kit:
 follow `docs/agent-guide.md`.
@@ -12,8 +14,8 @@ follow `docs/agent-guide.md`.
 ## Rules
 
 - **No personal data in this repo, ever.** It is public. Personal data lives only in the
-  user's data folder (`bin/data-root`); the owner's is `career-data/`, which git
-  ignores. Never write names, addresses, employers, places or mail into code, tests,
+  user's data folder (`bin/data-root`), outside this repo; `career-data/` stays in
+  `.gitignore` as a guard. Never write names, addresses, employers, places or mail into code, tests,
   docs or commit messages; use invented examples. `scripts/privacy-check.py` runs on
   every commit and in CI.
 - **Upstream first.** A feature career-ops lacks is a career-ops PR or registry plugin,

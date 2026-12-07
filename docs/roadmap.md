@@ -72,9 +72,10 @@ From the 2026-11-29 plan:
   is tagged `retired-2026-12-02`.
 - **Waiting on the owner (D2):** deleting the vault and archiving the job-hunter repo
   on GitHub. The vault archive is made and checked.
-- **The owner's own setup still runs from the kit:** career-ops from the
-  `vendor/career-ops` pin, data in `career-data/` inside the kit folder, mail sorting
-  from the PR #8303 branch (`mailbox_checkout:`). Phase K5 moves it to the new model.
+- **The owner's own setup runs on its own career-ops install** since 2026-12-07
+  (phase K5): a clone of career-ops at the kit's tested `main` commit, the data in a
+  folder of its own next to it, and the kit folder holding nothing personal. Mail
+  sorting still runs from the PR #8303 branch (`mailbox_checkout:`).
 - **Auto-apply (`bin/apply`):** fills forms from stored answers and submits only with
   `auto_apply: true`. In testing; the parity gate in phase K3 is still ahead. Another
   session owns its code (`bin/apply`, `scripts/applylib.py`, their tests and
@@ -129,7 +130,7 @@ with the command and its output. Each finding is fixed in the kit, or noted in
 Done when: a friend gets from zero to a first tailored CV with no help beyond the
 guides.
 
-### K5. The owner moves to the new model
+### K5. The owner moves to the new model (done 2026-12-07)
 
 The owner's daily runs stop depending on the kit's pin, so the kit becomes setup only
 for the owner too. Each step needs the owner's go, since it touches the live setup.
@@ -151,6 +152,14 @@ for the owner too. Each step needs the owner's go, since it touches the live set
 
 Done when: a week of daily runs from the owner's own install with no kit wrapper in the
 path except the extras.
+
+**Done 2026-12-07.** Steps 1 to 3 and 5 in one go, with the owner's OK: career-ops
+cloned at `main` 9076faa2 (the newest release, v1.41.0, lacks features the data already
+uses, such as the CV index `attach-pdf.mjs` writes), the data folder moved out of the
+kit next to the install, with the old-era backups and leftovers in a read-only archive
+folder beside them and contribution drafts in a drafts folder, not in the data. The
+timers were reinstalled for the new paths. `doctor.mjs` gives the same four warnings
+as before the move. Still to watch: the first week of daily runs.
 
 ### K6. Write-up for career-ops
 
@@ -191,7 +200,7 @@ PRs are merged so far.
 Dropped: P5 (Adzuna: no Portuguese market), P11 (learning from decisions, after P6).
 
 Job sources still missing upstream, and the research behind them:
-[`sources-inventory.md`](sources-inventory.md).
+[`research/sources-inventory.md`](research/sources-inventory.md).
 
 ## 7. Owner decisions
 
