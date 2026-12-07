@@ -83,28 +83,18 @@ untrusted postings: turn this on only on a machine where that is acceptable to y
 - **Off:** delete the `daily_evaluations:` line, or set it to `0`.
 - Details: [setup/04-daily-run.md](setup/04-daily-run.md), "Reports every morning".
 
-## Auto-apply
+## Auto-apply (shelved)
 
-`bin/apply` fills application forms with code from a stored answer sheet and uploads
-the row's tailored CV. It never guesses an answer, never ticks a box that states a fact
-you did not confirm, and never gets past a captcha. Sending is off until you turn it
-on; career-ops itself never submits, by design. In testing: it is recommended only
-after it fills real forms at least as well as career-ops' `apply` mode (roadmap phase
-K3).
+Shelved on 2026-12-07: you press Submit, always. To fill application forms, use
+career-ops' own `apply` mode ([guide 7](setup/07-apply-and-track.md)): it fills the form
+in a browser it opens and leaves Submit to you. The reasons and the research are in
+[auto-apply-research.md](auto-apply-research.md); problems met while filling go in
+[auto-apply-findings.md](auto-apply-findings.md).
 
-- **Needs:** Google Chrome; `scripts/install-apply.sh` (Playwright in
-  `~/.local/share/job-hunting-suite/venv`); `data/application-answers.md` in your data
-  folder. With your own career-ops install, `bin/apply` also needs
-  `CAREER_OPS_CHECKOUT=<your career-ops folder>` in its environment for now.
-- **On, without sending:** `bin/apply --scan <row>` shows what each field would get;
-  `bin/apply <row>` fills the form and sends nothing.
-- **On, sending:** `auto_apply: true` in `~/.config/job-hunting-suite/config.yaml`, then
-  `bin/apply --submit <row>`.
-- **Off:** delete the `auto_apply:` line (or set it to `false`). To remove it fully,
-  also delete `~/.local/share/job-hunting-suite/venv` and the tool's browser profile,
-  `~/.config/job-hunting-suite/apply-profile` (it holds the sessions of sites you
-  signed in to with `--login`).
-- Details: [setup/10-auto-apply.md](setup/10-auto-apply.md).
+`bin/apply` stays in the kit unchanged, unsupported, for anyone who already set it up.
+To remove it: delete the `auto_apply:` line from `~/.config/job-hunting-suite/config.yaml`,
+then `~/.local/share/job-hunting-suite/venv` and `~/.config/job-hunting-suite/apply-profile`
+(it holds the sessions of sites you signed in to with `--login`).
 
 ## Setup helpers
 

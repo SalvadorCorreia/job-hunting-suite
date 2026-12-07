@@ -78,10 +78,11 @@ From the 2026-11-29 plan:
   (phase K5): a clone of career-ops at the kit's tested `main` commit, the data in a
   folder of its own next to it, and the kit folder holding nothing personal. Mail
   sorting still runs from the PR #8303 branch (`mailbox_checkout:`).
-- **Auto-apply (`bin/apply`):** fills forms from stored answers and submits only with
-  `auto_apply: true`. In testing; the parity gate in phase K3 is still ahead. Another
-  session owns its code (`bin/apply`, `scripts/applylib.py`, their tests and
-  `docs/setup/10-auto-apply.md`).
+- **Auto-apply is shelved (2026-12-07):** the person presses Submit, always, and forms
+  are filled by career-ops' `apply` mode. `bin/apply` stays unchanged and unsupported;
+  its improved `--hold` version is parked on the local branch `parked/bin-apply-hold`.
+  Reasons and research: `docs/auto-apply-research.md`; filling problems are logged in
+  `docs/auto-apply-findings.md`.
 
 ## 5. Phases
 
@@ -104,7 +105,7 @@ The README, the setup path, the plugin list, the extras catalogue, the agent gui
 the findings file, as section 2 describes. Guides 2 to 9 use career-ops' commands in the
 career-ops folder (`node scan.mjs`), not kit wrappers.
 
-### K3. Each extra on and off, and auto-apply's parity gate
+### K3. Each extra on and off
 
 1. For each extra in `docs/extras.md`: turn it on against a throwaway data root, turn
    it off, and check that nothing is left running (`systemctl --user list-timers`) and
@@ -112,11 +113,7 @@ career-ops folder (`node scan.mjs`), not kit wrappers.
    clean.
 2. Mail sorting: until career-ops releases the `mailbox` mode (#8303), the extra needs a
    checkout of the PR branch. Once released, drop `mailbox_checkout:` from the steps.
-3. Auto-apply's parity gate, unchanged from the old plan: run `bin/apply` and
-   career-ops' `apply` on the same real forms (several ATSes). It must fill at least as
-   many fields correctly, skip nothing `apply` fills, and stop on anything it cannot
-   answer. Until it passes, it stays marked "in testing". Owned by the auto-apply
-   session.
+3. Auto-apply: shelved (section 4). No parity gate; the catalogue marks it "shelved".
 
 Done when: every extra's on and off steps were run as written, and the catalogue marks
 each one "works" or "in testing".
@@ -209,12 +206,11 @@ Job sources still missing upstream, and the research behind them:
 - **D4 (2026-12-07). The kit model** (section 1): friends install career-ops
   themselves; the kit is setup and extras; the owner moves to it too (K5); onboarding
   findings go upstream at the end (K6).
-- **D1 (2026-11-29). Auto-submit** stays in the kit as an opt-in extra (`bin/apply`),
-  off by default, and is recommended only after the parity gate (K3). career-ops keeps
-  auto-submitting out of its core and its registry (its `docs/PLUGINS.md`, "Not a
-  plugin").
-- **Open, D3. Where auto-apply lives long term:** in the kit, or its own repository so a
-  friend can keep it without the kit. Decide after the parity gate.
+- **D5 (2026-12-07). Auto-submit is shelved;** this replaces D1 and closes D3. The person
+  presses Submit, always; forms are filled by career-ops' `apply` mode. Estimated chance
+  of a reliable automatic Submit: 10 to 15% (bot checks and spam protection are the
+  sites' decision; no existing tool sends reliably). `docs/auto-apply-research.md`.
+- **D1 (2026-11-29), replaced by D5.** Auto-submit as an opt-in kit extra after a parity gate.
 - **Open, D2. Deleting the vault and archiving job-hunter:** the archive is made;
   waiting on the owner's OK.
 - **Later, L1. Antigravity for unattended runs.** Run the evaluation step with `agy -p`
