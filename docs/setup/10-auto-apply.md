@@ -1,4 +1,9 @@
-# 10. Auto-apply (optional, off by default)
+# 10. Auto-apply (shelved)
+
+> **Shelved on 2026-12-07.** You press Submit, always. To fill application forms, use
+> career-ops' own `apply` mode ([guide 7](07-apply-and-track.md)). Why:
+> [`../auto-apply-research.md`](../auto-apply-research.md). This page is kept only for
+> anyone who already set `bin/apply` up; it is not maintained.
 
 `bin/apply` fills application forms with code from your stored answers and uploads the
 row's tailored CV. With your opt-in it also presses Submit and marks the tracker row
@@ -7,9 +12,7 @@ Applied. It costs no AI tokens.
 career-ops' own `apply` mode ([guide 7](07-apply-and-track.md)) never presses Submit.
 This tool exists for the forms where every question already has a stored answer.
 
-**Status:** in testing. Before it is recommended, it has to pass a check against
-career-ops' `apply` on real forms (the suite roadmap, phase 6). Until then, use `--scan`
-and fill-only runs, and send by hand.
+**Status:** shelved (roadmap decision D5), unsupported.
 
 Time: 15 minutes once, then seconds per job.
 
