@@ -26,6 +26,28 @@ On a fresh install `doctor.mjs` reports two errors, `cv.md` and `config/profile.
 not found: guide 2 creates them. Anything else it marks ✗ needs fixing now. On Fedora, Arch and other non-Debian systems,
 Chromium may need system libraries from your package manager; `doctor.mjs` says which.
 
+### NixOS
+
+`npx playwright install` cannot work on NixOS: the browsers it downloads do not start
+there. career-ops' flake dev shell provides Node and browsers built for NixOS
+(`vendor/career-ops/docs/NIXOS.md`). Run everything through `bin/nix-dev`, which enters
+that shell and runs the command from this folder:
+
+```sh
+scripts/install-hooks.sh
+bin/nix-dev bin/career-ops npm install
+bin/nix-dev bin/career-ops doctor.mjs    # skip the npx playwright line
+bin/nix-dev                              # a shell with the browsers, for bin/agent and the rest
+```
+
+Don't run `nix develop ./vendor/career-ops` from this folder: on entry the shell pins
+npm Playwright in the current folder, so it would install packages here instead of in
+`vendor/career-ops`. `bin/nix-dev` enters it from `vendor/career-ops`. After any
+`npm install`, leave the shell and run `bin/nix-dev` again so the pin is restored. For
+the agent's browser, configure Playwright MCP as `mcp-server-playwright` (NIXOS.md
+section 3). `bin/install-schedule` (guide 4) detects NixOS and runs every timer through
+`bin/nix-dev`.
+
 ## Where your data goes
 
 `bin/data-root` prints it: `career-data/` inside this folder by default. To keep it

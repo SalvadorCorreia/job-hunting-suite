@@ -15,11 +15,23 @@ it wakes. Options:
 - After [5. Mail](05-mail.md): run `bin/install-schedule` again without `--no-mailbox`.
   The scan then also reads job alert emails (when the `job-alerts` plugin is installed),
   and `bin/mailbox-run` sorts employer replies at 09:10 (`--mailbox HH:MM`).
-- `--remove` takes the timers away.
+- `--verify`: the scan checks that each new posting is still open before it enters the
+  pipeline. Slower; it opens a browser when the free API check is unsure.
+- Every Monday at 08:30 (`--prune HH:MM`), `check-liveness.mjs` checks the postings
+  still waiting in `data/pipeline.md` and those of your Evaluated rows. Closed ones are
+  ticked in the pipeline (`[x] | closed <day>`, no line deleted) and moved to Discarded
+  in the tracker. No tokens. `--close-stale`
+  also moves Applied rows with no reply for 60 days to Discarded (`close-stale.mjs`; it
+  skips rows with an interview, a follow-up or a later status). `--no-prune` turns the
+  Monday run off.
+- `--remove` takes the timers away. Running it again replaces the timers with the new
+  options.
+- NixOS: every timer runs through `bin/nix-dev`, so it gets the dev shell's browsers and
+  no Nix store path is copied into the units (`--nix` forces this elsewhere).
 - To run while you are logged out: `loginctl enable-linger $USER`.
 
 Check: `systemctl --user list-timers 'career-ops-*'`. Logs:
-`journalctl --user -u career-ops-scan` and `career-data/logs/`.
+`journalctl --user -u career-ops-scan` (or `-prune`, `-mailbox`) and `career-data/logs/`.
 
 ## Reports every morning (optional, uses tokens)
 
@@ -50,7 +62,7 @@ Turn this on only on a machine where that is acceptable to you.
 
 ## What costs tokens
 
-The scan and the job alerts: none (code only). The mailbox run: one short agent session
+The scan, the job alerts and the Monday prune: none (code only). The mailbox run: one short agent session
 a day. Evaluating postings, CVs and applying: only when you ask in a session.
 
 Next: [5. Mail](05-mail.md), or skip to [6. Evaluate and tailor CVs](06-evaluate-and-cv.md).
