@@ -37,6 +37,16 @@ own.
    the new command unless the user wants them off.
 3. Afterwards, run the extra's check and show the user the result.
 
+## Plugins
+
+[`plugins.md`](plugins.md) is a list of suggestions, never a to-do list. Install or
+enable a plugin only after the user chose it: tell them what it does, what it costs
+and what it sends out (its entry says), and wait for a clear yes. Never run
+`node plugins.mjs enable <id> --confirm` for them: they read the capability card and
+confirm it themselves.
+
+## Auto-apply
+
 Auto-apply has two more rules: set `auto_apply: true` only when the user asks for
 sending in those words, and run `bin/apply --submit` only for rows the user named in
 this session.

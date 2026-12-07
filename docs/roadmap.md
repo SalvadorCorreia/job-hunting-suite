@@ -25,9 +25,11 @@ suit every career-ops user are proposed to career-ops (phase K6).
    the profile, searches, daily runs, mail, then the everyday modes. Each guide says how
    long it takes and what you have at the end, and links career-ops' own docs instead of
    repeating them.
-2. **The plugin list** (`docs/plugins.md`): the career-ops plugins the owner tried, with
-   what each is for, the verdict, the install command and settings, and free-key steps
-   for any that needs a key.
+2. **Plugin suggestions** (`docs/plugins.md`): every plugin in career-ops' registry
+   and bundled set, each with what it does, who it suits and why, when to skip it,
+   keys and free tiers, what it sends out, and the owner's experience where there is
+   one. Suggestions only: the kit and its agent guide never install a plugin without
+   the user's yes.
 3. **Extras** (`docs/extras.md`): optional features career-ops does not ship, each with
    what it does, what it costs, what it can do wrong, and how to turn it on and off. A
    user's agent can follow them (`docs/agent-guide.md`). Today: the Linux timers, the

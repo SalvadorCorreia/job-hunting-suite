@@ -9,8 +9,10 @@ a working setup quickly, and offers a few extras on top.
    what you have (CV, LinkedIn, diplomas, GitHub, what other AIs know about you), build
    a profile where every fact is one you confirmed, set up searches and daily runs,
    then mail, CVs, applications and interviews.
-2. **A plugin list** ([`docs/plugins.md`](docs/plugins.md)): the career-ops plugins
-   worth using, how to set each up, and how to get a free key where one is needed.
+2. **Plugin suggestions** ([`docs/plugins.md`](docs/plugins.md)): every career-ops
+   plugin, with what it does, who it suits and why, what it costs (free keys where one
+   is needed) and what it sends out. Suggestions only: nothing is installed without
+   your yes.
 3. **Extras you can turn on and off** ([`docs/extras.md`](docs/extras.md)): Linux
    timers that catch up after sleep, a weekly prune of closed postings, unattended mail
    sorting, daily reports on the best new postings, and auto-apply (in testing). Each
