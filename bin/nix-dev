@@ -11,5 +11,5 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 co="$("$here/bin/career-ops-dir")"
 [[ $# -gt 0 ]] || set -- "${SHELL:-bash}"
 cd "$co"
-exec nix --extra-experimental-features 'nix-command flakes' develop "$co" \
+exec env -u LD_LIBRARY_PATH nix --extra-experimental-features 'nix-command flakes' develop "$co" \
   --command bash -c 'cd "$0" && exec "$@"' "$here" "$@"

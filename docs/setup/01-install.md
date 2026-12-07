@@ -80,7 +80,9 @@ browsers built for NixOS. The kit's `bin/nix-dev <command>` runs a command insid
 shell, entered from the career-ops folder, and `bin/install-schedule` (guide 4) uses it
 for every timer. Don't run `nix develop` from another folder: on entry the shell pins
 npm Playwright in the folder it starts in. After any `npm install`, leave the shell and
-enter it again so the pin is restored. For the agent's browser, configure Playwright MCP
+enter it again so the pin is restored. `bin/nix-dev` also drops
+`LD_LIBRARY_PATH`: a desktop session that exports one with libraries from another
+nixpkgs makes Chromium fail with `GLIBC_2.43 not found`. For the agent's browser, configure Playwright MCP
 as `mcp-server-playwright` (NIXOS.md section 3).
 
 ## Working on the kit itself
