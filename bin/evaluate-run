@@ -29,7 +29,7 @@ RANK_MODEL="$(setting rank_model)"; RANK_MODEL="${RANK_MODEL:-haiku}"
 
 ROOT="$("$here/bin/data-root")"
 export CAREER_OPS_ROOT="$ROOT"
-CO="$here/vendor/career-ops"
+CO="$("$here/bin/career-ops-dir")"
 LOG_DIR="$ROOT/logs"; mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/$(date +%F)-evaluate.log"
 exec >>"$LOG" 2>&1

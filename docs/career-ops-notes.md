@@ -28,8 +28,9 @@ relevant parts of `AGENTS.md`. Re-check this file when the pin moves.
 
 Resolution order: `CAREER_OPS_ROOT` / `CAREER_OPS_DATA_DIR`, then a `.career-ops-data`
 marker file in the checkout, then `~/career-ops-data` for a Claude Code plugin install,
-then the checkout itself. The suite uses the first (`bin/career-ops` exports it) and never
-writes a marker. All user-layer paths resolve against the data root; system files against
+then the checkout itself. The kit's `bin/data-root` takes the environment, then its own
+config, then career-ops' own answer (`getCareerOpsRoot()`), and `bin/career-ops` exports
+the result; the kit never writes a marker itself (guide 1 points to career-ops' steps). All user-layer paths resolve against the data root; system files against
 the checkout. A new script resolves paths with `path-resolver.mjs`
 (`getCareerOpsRoot()`, `resolveTrackerPath(root)`, `resolveTrackerPathForWrite(root)`).
 Our Python code mirrors this by taking the root from `bin/data-root`.

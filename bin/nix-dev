@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # NixOS: run a suite command inside career-ops' flake dev shell, which provides Node
-# and Playwright browsers built for NixOS (vendor/career-ops/docs/NIXOS.md).
+# and Playwright browsers built for NixOS (docs/NIXOS.md in career-ops).
 # The shell's hook pins npm Playwright in the folder the shell starts in, so the shell
-# starts in vendor/career-ops; the command then runs from the suite root.
+# starts in the career-ops checkout (bin/career-ops-dir); the command then runs from
+# the suite root.
 # Usage: bin/nix-dev                             a shell at the suite root
 #        bin/nix-dev bin/career-ops doctor.mjs   one command
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-co="$here/vendor/career-ops"
+co="$("$here/bin/career-ops-dir")"
 [[ $# -gt 0 ]] || set -- "${SHELL:-bash}"
 cd "$co"
 exec nix --extra-experimental-features 'nix-command flakes' develop "$co" \

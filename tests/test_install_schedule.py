@@ -40,7 +40,10 @@ class InstallScheduleTest(unittest.TestCase):
 
     def test_default_installs_scan_mailbox_and_weekly_prune(self):
         self.install()
-        self.assertIn("ExecStart=", self.unit("career-ops-scan.service"))
+        scan = self.unit("career-ops-scan.service")
+        self.assertIn("ExecStart=", scan)
+        self.assertIn(f'Environment="CAREER_OPS_ROOT={self.data}"', scan)
+        self.assertIn('Environment="CAREER_OPS_CHECKOUT=', scan, "the career-ops folder of install time")
         self.assertTrue((self.units / "career-ops-mailbox.timer").exists())
         prune = self.unit("career-ops-prune.service")
         for scope in ("--pipeline", "--tracker"):

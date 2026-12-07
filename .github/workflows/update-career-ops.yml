@@ -1,8 +1,9 @@
 name: update-career-ops
-# Daily: open a PR that moves the pin to the newest career-ops release, or further, to
-# the newest commit on career-ops main written by this repository's owner (a merged PR
-# of ours), so friends get our features without waiting for the next release.
-# CI runs on that PR. A red PR is work to do: fix the suite, do not stay behind.
+# Daily: open a PR that moves the pin (the career-ops version the kit is tested with) to
+# the newest career-ops release, or further, to the newest commit on career-ops main
+# written by this repository's owner (a merged PR of ours), so the kit's extras are
+# tested against what users get next. CI runs on that PR. A red PR is work to do: fix
+# the kit, do not stay behind.
 on:
   schedule:
     - cron: "0 6 * * *"
