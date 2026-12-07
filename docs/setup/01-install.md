@@ -43,7 +43,9 @@ bin/nix-dev                              # a shell with the browsers, for bin/ag
 Don't run `nix develop ./vendor/career-ops` from this folder: on entry the shell pins
 npm Playwright in the current folder, so it would install packages here instead of in
 `vendor/career-ops`. `bin/nix-dev` enters it from `vendor/career-ops`. After any
-`npm install`, leave the shell and run `bin/nix-dev` again so the pin is restored. For
+`npm install`, leave the shell and run `bin/nix-dev` again so the pin is restored.
+`bin/nix-dev` also drops `LD_LIBRARY_PATH`: a desktop session that exports one with
+libraries from another nixpkgs makes Chromium fail with `GLIBC_2.43 not found`. For
 the agent's browser, configure Playwright MCP as `mcp-server-playwright` (NIXOS.md
 section 3). `bin/install-schedule` (guide 4) detects NixOS and runs every timer through
 `bin/nix-dev`.
