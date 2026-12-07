@@ -12,10 +12,10 @@ should go about it.
 
 | Extra | Runs on | Costs tokens | Acts on its own | State |
 |---|---|---|---|---|
-| [Daily timers](#daily-timers) | Linux | no | runs the scan and job alerts | works (owner, daily since 2026-12-01) |
-| [Weekly prune](#weekly-prune) | Linux | no | marks closed postings, moves rows to Discarded | new (2026-12-07), not yet run on a real week |
-| [Mail sorting](#mail-sorting) | Linux | yes, one short session a day | labels and archives Gmail threads | works (owner, daily since 2026-12-02); needs a career-ops PR branch until #8303 is released |
-| [Daily reports](#daily-reports) | Linux | yes, about $0.12 a report | writes reports on untrusted postings with every tool allowed | works (owner, since 2026-12-06) |
+| [Daily timers](#daily-timers) | Linux | no | runs the scan and job alerts | works (owner, daily since 2026-12-01); on and off checked 2026-12-07 |
+| [Weekly prune](#weekly-prune) | Linux | no | marks closed postings, moves rows to Discarded | on and off checked 2026-12-07; not yet run on a real week |
+| [Mail sorting](#mail-sorting) | Linux | yes, one short session a day | labels and archives Gmail threads | works (owner, daily since 2026-12-02); on and off checked 2026-12-07; needs a career-ops PR branch until #8303 is released |
+| [Daily reports](#daily-reports) | Linux | yes, about $0.12 a report | writes reports on untrusted postings with every tool allowed | works (owner, since 2026-12-06); on and off checked 2026-12-07 |
 | [Auto-apply](#auto-apply-shelved) | Linux | no | shelved: you press Submit; use career-ops' `apply` mode | shelved (2026-12-07) |
 
 Plugins are not extras: they install into career-ops itself and keep working without
@@ -80,7 +80,9 @@ untrusted postings: turn this on only on a machine where that is acceptable to y
 - **Needs:** the daily timers, or run `bin/evaluate-run` yourself after a scan.
 - **On:** `echo "daily_evaluations: 10" >> ~/.config/job-hunting-suite/config.yaml`.
   Optional: `evaluate_min_rank: 3.5`, `rank_model: haiku`.
-- **Off:** delete the `daily_evaluations:` line, or set it to `0`.
+- **Off:** delete the `daily_evaluations:` line, or set it to `0`. Its logs stay in
+  `logs/` in your data folder (career-ops does not read them); delete the folder if you
+  like.
 - Details: [setup/04-daily-run.md](setup/04-daily-run.md), "Reports every morning".
 
 ## Auto-apply (shelved)

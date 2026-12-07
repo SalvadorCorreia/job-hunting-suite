@@ -5,7 +5,7 @@ Per job, in an agent session in the career-ops folder. Paths are in your data fo
 ## Evaluate
 
 - One posting: paste its URL or text ("evaluate this: <url>", the `oferta` mode). You
-  get a report in `reports/NNN-company-date.md`: fit score (0 to 5), what
+  get a report in `reports/NNN-company-date.md`: fit score (1 to 5), what
   matches, gaps, salary, red flags, and questions to ask the employer. The tracker
   (`data/applications.md`) gets a row.
 - Everything new from the scan: "process the pipeline" (`pipeline` mode).
