@@ -5,7 +5,8 @@ career-ops does the job search: scanning, evaluation, tailored CVs, the tracker,
 interview prep. You install it yourself and keep it; this kit gets you from nothing to
 a working setup quickly, and offers a few extras on top.
 
-1. **A setup path** ([`docs/setup/`](docs/setup/README.md)): install career-ops, gather
+1. **A quick start and a setup menu** ([`docs/setup/`](docs/setup/README.md)): install
+   career-ops and get a first tailored CV in about 30 minutes; then, when you want, gather
    what you have (CV, LinkedIn, diplomas, GitHub, what other AIs know about you), build
    a profile where every fact is one you confirmed, set up searches and daily runs,
    then mail, CVs, applications and interviews.
@@ -27,8 +28,10 @@ the plan and the contributions: [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Start here
 
-**[`docs/setup/`](docs/setup/README.md)**: ten short guides, in order. Only the first
-three are needed to start.
+**[The quick start](docs/setup/00-quick-start.md)**: about 30 minutes from nothing to
+your first evaluated posting and tailored CV. Everything after that is optional, in any
+order; `bin/kit-status` shows what is set up and what you could add, and the
+[menu](docs/setup/README.md#more-setup) says what each part gives you and costs.
 
 ```sh
 cd ~ && npx @santifer/career-ops init       # career-ops, in ~/career-ops
@@ -36,9 +39,6 @@ git clone https://github.com/SalvadorCorreia/job-hunting-suite ~/job-hunting-sui
 mkdir -p ~/.config/job-hunting-suite
 echo "career_ops: ~/career-ops" >> ~/.config/job-hunting-suite/config.yaml
 ```
-
-These are [guide 1](docs/setup/01-install.md)'s commands; the guide has the rest (the
-browser, `doctor.mjs`) and says what each step does.
 
 ## Layout
 
@@ -50,6 +50,7 @@ browser, `doctor.mjs`) and says what each step does.
 | `docs/plugins.md` | the plugin list |
 | `docs/onboarding-findings.md` | what the kit adds, and what to propose to career-ops |
 | `docs/roadmap.md` | the plan |
+| `bin/kit-status` | what is set up and what you could add next (read-only) |
 | `bin/career-ops-dir`, `bin/data-root` | print your career-ops folder and your data folder |
 | `bin/agent`, `bin/career-ops` | your AI CLI, or one career-ops script, with your data, from any folder |
 | `bin/local-plugin`, `bin/gmail-token` | install a plugin from its repository; get the Gmail token for the mail plugins |

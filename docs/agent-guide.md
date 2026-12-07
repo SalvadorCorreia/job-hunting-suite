@@ -7,8 +7,9 @@ are your instructions; this file covers only the kit.
 
 ## Setting up
 
-Walk the user through [`setup/`](setup/README.md) in order, one guide at a time, and
-say at the start of each what they will have at the end.
+Start with the [quick start](setup/00-quick-start.md): install career-ops, point the kit
+at it, let career-ops' first-run chat interview the user, evaluate one posting, tailor
+one CV. Say at the start what they will have at the end (about 30 minutes).
 
 - Run the commands yourself where they need no secret and change nothing outside the
   career-ops folder, the kit folder and `~/.config/job-hunting-suite/`.
@@ -16,13 +17,25 @@ say at the start of each what they will have at the end.
   Gmail, `gh auth login`, `claude auth login`), clicking through Google's consent
   screens, and pasting keys into `.env`. Never ask them to paste a key or token into
   the chat, and never print one.
-- From guide 2 on, career-ops' modes do the work, and they load only in a session
-  opened in the career-ops folder. If you were opened in the kit folder, finish guide
-  1, then ask the user to open a session there (`bin/agent` does it) and to point it
-  at this file. Its onboarding and `intake` mode propose facts and wait for the user's
+- From step 2 on, career-ops' modes do the work, and they load only in a session
+  opened in the career-ops folder. If you were opened in the kit folder, finish step 1,
+  then ask the user to open a session there (`bin/agent` does it) and to point it at
+  this file. Its onboarding and `intake` mode propose facts and wait for the user's
   yes; keep it that way.
-- Check each guide's result before moving on (`node doctor.mjs`, `bin/data-root`, the
-  check line each guide gives).
+- Check each step's result before moving on (`bin/kit-status`, `node doctor.mjs`).
+
+## After the quick start
+
+Everything else is optional. Do not walk the user through the other guides in order,
+and do not push more setup.
+
+- When the user asks what else they could set up, or what is left, run
+  `bin/kit-status` (read-only, no tokens) and show what is set up and what is not, in
+  its words. For each open item, say in one line what it gives them and what it costs
+  (the menu in [`setup/README.md`](setup/README.md#more-setup) says), and let them pick.
+- When they want to explore a topic rather than set it up, explain it from its guide
+  and stop there.
+- After a topic is set up, run `bin/kit-status` again and show the change.
 
 ## Turning an extra on or off
 
@@ -47,9 +60,9 @@ confirm it themselves.
 
 ## Auto-apply
 
-Auto-apply has two more rules: set `auto_apply: true` only when the user asks for
-sending in those words, and run `bin/apply --submit` only for rows the user named in
-this session.
+Auto-submitting applications is shelved: the user presses Submit, always. To fill a
+form, use career-ops' `apply` mode. Never set `auto_apply: true`, and never run
+`bin/apply --submit`.
 
 ## Always
 

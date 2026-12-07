@@ -1,36 +1,46 @@
 # Setting up career-ops with the kit
 
-Follow these in order. Each guide says how long it takes and what you have at the end.
-Only 1 to 3 are needed to start; the rest add automation one piece at a time.
+**Start with the [quick start](00-quick-start.md)**: about 30 minutes from nothing to
+your first evaluated posting and tailored CV. That is enough to use career-ops.
 
-Or let your agent lead: open your AI CLI in the kit folder and say "set me up with
-docs/setup, following docs/agent-guide.md". After guide 1 it sends you to a session in
-the career-ops folder, where career-ops' own modes take over.
+Everything else is optional, in any order, whenever you want it. To see what is set up
+and what you could add:
 
-| # | Guide | Time | You get |
+```sh
+bin/kit-status        # in the kit folder; reads only, costs nothing
+```
+
+Or let your agent lead: open your AI CLI in the kit folder and say "set me up, following
+docs/agent-guide.md". It starts with the quick start and, after that, offers the rest
+only when you ask.
+
+## More setup
+
+Pick what you want. Each guide says how long it takes and what you have at the end.
+
+| Topic | What you get | Time | Tokens, and what runs on its own |
 |---|---|---|---|
-| 1 | [Install](01-install.md) | 15 min | career-ops in its own folder, and the kit pointed at it |
-| 2 | [Your profile](02-profile.md) | 1-2 h | `cv.md` and the profile, built from everything you gathered, every fact reviewed by you |
-| 3 | [Searches](03-searches.md) | 20 min | `portals.yml` with your roles, places and boards; a first scan |
-| 4 | [Daily runs](04-daily-run.md) | 5 min | the scan every morning |
-| 5 | [Mail](05-mail.md) | 30 min, optional | job alert emails as leads, employer replies sorted, phone alerts |
-| 6 | [Evaluate and tailor CVs](06-evaluate-and-cv.md) | per job | a report per posting and a one-page CV checked against your facts |
-| 7 | [Apply and track](07-apply-and-track.md) | per job | forms filled (you press Submit), the tracker, follow-ups |
-| 8 | [Interviews](08-interviews.md) | per interview | company research, a prep plan, practice and debriefs |
-| 9 | [Keep it running](09-maintain.md) | monthly | updates, backups, privacy, and when to delete the kit |
-| 10 | [Auto-apply](10-auto-apply.md) | 15 min, optional | forms filled from stored answers; sent only if you turn it on (in testing) |
+| [Install, in detail](01-install.md) | other systems, NixOS, where your data lives, working with career-ops | as needed | none |
+| [Your profile, in depth](02-profile.md) | your documents read in (diplomas, LinkedIn, what other AIs know about you, GitHub), every fact confirmed by you, house rules for your CVs, private facts kept out | 1-2 h | an agent session |
+| [Searches](03-searches.md) | your roles, places and boards tuned, beyond what the first chat set up | 20 min | none: the scan is code |
+| [Daily runs](04-daily-run.md) | the scan every morning; on Linux, timers that catch up after sleep, a weekly prune, optional daily reports | 5 min | the scan runs on its own, no tokens; daily reports about $0.12 each |
+| [Mail](05-mail.md) | job alert emails as leads; employer replies sorted every morning; phone alerts | 30 min | alerts: none; sorting: one agent session a day that labels your mail on its own |
+| [Evaluate and tailor CVs](06-evaluate-and-cv.md) | batch evaluation, CV options, finding things later | per job | an agent session |
+| [Apply and track](07-apply-and-track.md) | forms filled by career-ops (you press Submit), the tracker, follow-ups | per job | an agent session |
+| [Interviews](08-interviews.md) | company research, a prep plan, practice and debriefs | per interview | an agent session |
+| [Keep it running](09-maintain.md) | updates, backups, privacy, and when to delete the kit | monthly | none |
 
-Optional features and how to turn each on and off: [`../extras.md`](../extras.md).
-Plugins used along the way: [`../plugins.md`](../plugins.md).
+Optional features with exact on and off steps: [`../extras.md`](../extras.md). Plugins,
+with who each suits and what it sends out: [`../plugins.md`](../plugins.md).
+Auto-submitting applications is shelved: [`10-auto-apply.md`](10-auto-apply.md) is kept
+only for anyone who already set it up.
 
-**Trying the kit out (December 2026):** do 1 to 4 and 6 to 8. Skip 5's part E (its
-sorting mode is not in a career-ops release yet, so it needs a branch checkout) and 10
-(in testing). Write down every step that confused you or failed, with the command and
-its output.
+**Trying the kit out:** do the quick start, then one topic from the menu. Time each part
+and write down every step that confused you or failed, with the command and its output.
 
 ## Words used in these guides
 
-- **career-ops**: the job-search system you install in guide 1
+- **career-ops**: the job-search system you install first
   ([career-ops-hq/career-ops](https://github.com/career-ops-hq/career-ops)). "The
   career-ops folder" is where you installed it; commands like `node scan.mjs` run
   there.
@@ -46,6 +56,7 @@ its output.
 
 ## Help
 
+- `bin/kit-status` in the kit folder says what is set up and what each next step is.
 - `node doctor.mjs` in the career-ops folder checks the install and says what is
   missing.
 - career-ops' own docs, in its `docs/` folder: `SETUP.md`, `FAQ.md`, `SCRIPTS.md`.

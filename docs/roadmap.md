@@ -131,8 +131,8 @@ acts on Gmail; it runs daily for the owner).
 ### K4. Clean-room trial
 
 Someone who is not the owner (a friend, or the owner in a fresh user account) follows
-`docs/setup/` from nothing: their own career-ops install, their own data, guides 1 to 4
-and 6 to 8, then one extra. They write down every step that confused them or failed,
+`docs/setup/` from nothing: their own career-ops install, their own data, the quick
+start (timed), then one topic from the menu that `bin/kit-status` offers. They write down every step that confused them or failed,
 with the command and its output. Each finding is fixed in the kit, or noted in
 `docs/onboarding-findings.md` when the fix belongs in career-ops.
 
