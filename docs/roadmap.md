@@ -118,6 +118,16 @@ career-ops folder (`node scan.mjs`), not kit wrappers.
 Done when: every extra's on and off steps were run as written, and the catalogue marks
 each one "works" or "in testing".
 
+**Checked 2026-12-07:** `bin/install-schedule` run as the catalogue writes it (daily
+timers only; plus prune; plus mail; without prune; `--remove`) against a throwaway data
+folder: each step left exactly the timers it names, `--remove` left no unit file, and
+nothing ran meanwhile. The owner's timers were restored and checked against a backup.
+The prune and daily-report commands were run on the throwaway folder: the prune writes
+only `data/liveness-checks.tsv` (career-ops' own); daily reports at `0` exit quietly and
+at `1` spend no tokens on an empty pipeline, but leave a `logs/` folder career-ops does
+not read (now said in the off step). Not run: a mail sorting session (uses tokens and
+acts on Gmail; it runs daily for the owner).
+
 ### K4. Clean-room trial
 
 Someone who is not the owner (a friend, or the owner in a fresh user account) follows
