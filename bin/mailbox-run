@@ -94,7 +94,7 @@ the user has given a standing yes to step 6 (apply the label changes plan prints
 changes node mailbox-status.mjs plan prints, and to nothing else. \
 Use the subagent mailbox-reader as the reader. Skip the job alert label: pass --skip-label \"Job Alerts\" to query. \
 Do not run reply-watch.mjs and do not touch the delete queue; the user does both in a session. \
-In step 10 use the ntfy plugin. If plan prints HALT, run node mailbox.mjs clean and stop."
+In step 10 use the ntfy plugin. If pending or plan prints HALT, run node mailbox.mjs clean --run <id> with this run's id, and stop."
 
 {
   echo "=== $(date -Is) mailbox run ($CHECKOUT)"
