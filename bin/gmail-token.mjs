@@ -2,21 +2,20 @@
 // Get a Gmail refresh token for career-ops' gmail plugin (and linkedin-alerts),
 // and save it as GMAIL_REFRESH_TOKEN in <data root>/.env.
 //
-// Usage: bin/gmail-token [client_secret_....json]
+// Usage: CAREER_OPS_ROOT=<data folder> bin/gmail-token [client_secret_....json]
 //   With the client JSON Google lets you download, its ID and secret go into .env first;
 //   without it, GMAIL_CLIENT_ID / GMAIL_CLIENT_SECRET must already be in .env.
 //
 // It runs Google's OAuth flow for a "Desktop app" client on your own machine: a
 // one-off listener on 127.0.0.1, PKCE, a state check, and the read-only Gmail
 // scope. The token is written to .env (mode 600) and never printed.
-// Setup steps: docs/setup/05-mail.md.
+// Setup steps: docs/mail.md.
 
 import { createHash, randomBytes } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
@@ -59,8 +58,11 @@ export function readClientJson(text) {
 }
 
 async function main() {
-  const here = fileURLToPath(new URL('.', import.meta.url));
-  const root = execFileSync(join(here, 'data-root'), { encoding: 'utf8' }).trim();
+  const root = process.env.CAREER_OPS_ROOT;
+  if (!root || !existsSync(root)) {
+    console.error('Set CAREER_OPS_ROOT to your career-ops data folder first.');
+    process.exit(2);
+  }
   const envPath = join(root, '.env');
   const jsonPath = process.argv[2];
   if (jsonPath) {
@@ -77,7 +79,7 @@ async function main() {
   const env = parseEnv(text.endsWith('\n') || !text ? text : `${text}\n`);
   const clientId = env.GMAIL_CLIENT_ID, clientSecret = env.GMAIL_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
-    console.error(`Put GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET in ${envPath} first (docs/setup/05-mail.md).`);
+    console.error(`Put GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET in ${envPath} first (docs/mail.md).`);
     process.exit(2);
   }
   const { verifier, challenge } = pkce();
@@ -121,7 +123,7 @@ async function main() {
   writeFileSync(envPath, setEnvLine(current, 'GMAIL_REFRESH_TOKEN', data.refresh_token), { mode: 0o600 });
   chmodSync(envPath, 0o600);
   console.log(`Saved GMAIL_REFRESH_TOKEN in ${envPath}.`);
-  console.log('Check it: bin/career-ops plugins.mjs run gmail --dry-run');
+  console.log('Check it: node plugins.mjs run job-alerts --dry-run (in the career-ops folder)');
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

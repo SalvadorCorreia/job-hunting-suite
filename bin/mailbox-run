@@ -4,7 +4,7 @@
 #
 # Usage: bin/mailbox-run
 # Needs: Claude Code signed in, with the claude.ai Gmail connector on the mailbox the
-# agent reads (docs/setup/05-mail.md). Logs to <data root>/logs/<date>-mailbox.log.
+# agent reads (docs/mail.md). Logs to <data root>/logs/<date>-mailbox.log.
 #
 # The mode asks "apply these label changes?" before changing labels. A scheduled run
 # has nobody to ask, so this runner gives a standing yes to that question only, as the
@@ -12,18 +12,19 @@
 # be undone per day (`node mailbox.mjs undo <date>`). Deleting, sending and the tracker
 # prompt in reply-watch.mjs are never done here.
 #
-# Until career-ops releases the mode (PR #8303), point `mailbox_checkout:` in the suite
-# config at a checkout that has modes/mailbox.md.
+# Temporary: once career-ops releases the mode (PR #8303), this script goes away.
+# `data_root:` and `mailbox_checkout:` (a checkout that has modes/mailbox.md) come from
+# ~/.config/job-hunting-suite/config.yaml.
 set -euo pipefail
-here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 config="${JOB_HUNTING_SUITE_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/job-hunting-suite/config.yaml}"
 
-ROOT="$("$here/bin/data-root")"
+setting() { sed -n "s/^$1:[[:space:]]*//p" "$config" 2>/dev/null | head -1; }
+
+ROOT="${CAREER_OPS_ROOT:-$(setting data_root)}"; ROOT="${ROOT/#\~/$HOME}"
+CHECKOUT="$(setting mailbox_checkout)"; CHECKOUT="${CHECKOUT/#\~/$HOME}"
+[[ -d "$ROOT" && -d "$CHECKOUT" ]] || { echo "set data_root and mailbox_checkout in $config (docs/mail.md)" >&2; exit 1; }
 export CAREER_OPS_ROOT="$ROOT"
-CHECKOUT="$(sed -n 's/^mailbox_checkout:[[:space:]]*//p' "$config" 2>/dev/null || true)"
-CHECKOUT="${CHECKOUT/#\~/$HOME}"
-CHECKOUT="${CHECKOUT:-$("$here/bin/career-ops-dir")}"
 LOG_DIR="$ROOT/logs"; STATE="$ROOT/data/mailbox"
 mkdir -p "$LOG_DIR" "$STATE"
 LOG="$LOG_DIR/$(date +%F)-mailbox.log"

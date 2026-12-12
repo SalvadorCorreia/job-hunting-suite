@@ -1,4 +1,4 @@
-# 5. Mail: job alerts, employer replies, phone alerts
+# Mail: job alerts, employer replies, phone alerts
 
 Optional, about 30 minutes, once. What you get:
 
@@ -7,9 +7,6 @@ Optional, about 30 minutes, once. What you get:
 - **Employer replies** are sorted every morning into four Gmail labels, with proposed
   tracker updates and the day's to-dos (part E). This part uses your AI CLI.
 - **A phone alert** with counts only, never names or mail text (part C3).
-
-The owner's earlier setup and why it is built this way:
-[`../archive/mail-history-2026-11.md`](../archive/mail-history-2026-11.md).
 
 ## Set it up
 
@@ -57,7 +54,7 @@ Do these signed in as the **agent** mailbox.
    GMAIL_CLIENT_SECRET=...
    ```
 
-7. In the kit folder, run `bin/gmail-token`. Open the link it prints in a browser signed in to the agent
+7. In this folder, run `CAREER_OPS_ROOT=<your data folder> bin/gmail-token`. Open the link it prints in a browser signed in to the agent
    mailbox. Google shows "Google hasn't verified this app": Advanced → Go to (your
    app). Allow read access. The script saves `GMAIL_REFRESH_TOKEN` in the same `.env`
    and never prints it.
@@ -66,15 +63,11 @@ Do these signed in as the **agent** mailbox.
 
 1. **Job alerts:** the `job-alerts` plugin reads Indeed and LinkedIn alert emails and
    adds one lead per job, with its own title, company and place. Until it is in the
-   career-ops registry, install it from its repository, in the kit folder:
-
-   ```sh
-   bin/local-plugin job-alerts https://github.com/SalvadorCorreia/career-ops-plugin-job-alerts
-   ```
-
-   Run the same command to update it; it copies only the plugin's files into
-   `plugins.local/job-alerts/` in your data folder and trusts that copy, so the plugin
-   keeps working without the kit. In `config/plugins.yml` in your data folder:
+   career-ops registry (#8238), clone
+   <https://github.com/SalvadorCorreia/career-ops-plugin-job-alerts>, copy its
+   `manifest.json`, `*.mjs` and `skill.md` into `plugins.local/job-alerts/` in your data
+   folder, and run `node plugins.mjs trust job-alerts` in the career-ops folder. In
+   `config/plugins.yml` in your data folder:
 
    ```yaml
    plugins:
@@ -86,19 +79,16 @@ Do these signed in as the **agent** mailbox.
    messages it read, how many jobs it found, and why any message was skipped. Then run
    it without `--dry-run`, or add it to the daily run (below).
 3. **Phone alerts** (optional): the `ntfy` plugin. Install the ntfy app, subscribe to a
-   topic name nobody will guess, put `NTFY_TOPIC=<name>` in your data folder's `.env`, run
-   `bin/local-plugin ntfy https://github.com/SalvadorCorreia/career-ops-plugin-ntfy`, add
+   topic name nobody will guess, put `NTFY_TOPIC=<name>` in your data folder's `.env`,
+   install <https://github.com/SalvadorCorreia/career-ops-plugin-ntfy> the same way, add
    `ntfy: { enabled: true, title: "career-ops" }` to `plugins.yml`, and test with `node plugins.mjs run ntfy notify "test"`.
 4. The bundled `gmail` plugin can stay off: for these alerts it finds no titles (see
-   Known gaps). More plugins: [`../plugins.md`](../plugins.md).
+   Known gaps).
 
 ### D. Every day
 
-`scan.mjs` does not run ingest plugins, so the daily run calls both. The kit's
-`bin/install-schedule` ([4. Daily runs](04-daily-run.md)) adds the `job-alerts` run after
-the scan when the plugin is installed: install the plugin first, then the schedule (or
-run `bin/install-schedule` again). With career-ops' own schedule, add
-`node plugins.mjs run job-alerts` after the scan.
+`scan.mjs` does not run ingest plugins. Schedule the scan the way career-ops'
+`docs/AUTOMATION.md` describes, with `node plugins.mjs run job-alerts` after it.
 
 ### E. Sort employer replies (the `mailbox` mode)
 
@@ -112,7 +102,7 @@ the day's to-dos. It never sends, replies or deletes on its own; deleting the
 1. In Claude (claude.ai → Settings → Connectors), connect **Gmail** signed in as the
    **agent** mailbox. Claude Code uses the same connector.
 2. The mode is in review upstream (career-ops PR #8303) and not in a release yet.
-   Until it is, check out the PR branch somewhere and point the kit at it:
+   Until it is, check out the PR branch somewhere and point this script at it:
 
    ```sh
    git clone --branch feature/mailbox-mode https://github.com/SalvadorCorreia/career-ops ~/career-ops-mailbox
@@ -121,13 +111,15 @@ the day's to-dos. It never sends, replies or deletes on its own; deleting the
    ```
 
    Once a career-ops release has `modes/mailbox.md`, update your career-ops
-   (`npm run update`), delete that line and the clone: your own career-ops is used.
-3. Try it by hand: `CAREER_OPS_CHECKOUT=~/career-ops-mailbox bin/agent` (the branch's
-   code, your usual data), then ask for the `mailbox` mode. It shows the label changes and asks before applying them.
-4. Every day (Linux): `bin/install-schedule` adds `bin/mailbox-run` at 09:10. A scheduled run
-   has nobody to ask, so it applies the label changes on its own (and only those);
-   undo a day with `node mailbox.mjs undo <YYYY-MM-DD>` in an agent session. Its log is
-   `logs/<date>-mailbox.log` in your data folder; a failed run sends a phone alert.
+   (`npm run update`), use the mode there, and delete the clone and this script.
+3. Try it by hand: open your AI CLI in that clone with `CAREER_OPS_ROOT` set to your
+   data folder, then ask for the `mailbox` mode. It shows the label changes and asks
+   before applying them.
+4. Every day: schedule `bin/mailbox-run` (cron or a systemd timer) and set `data_root:`
+   in `~/.config/job-hunting-suite/config.yaml`. A scheduled run has nobody to ask, so it
+   applies the label changes on its own (and only those); undo a day with
+   `node mailbox.mjs undo <YYYY-MM-DD>`. Its log is `logs/<date>-mailbox.log` in your data
+   folder; a failed run sends a phone alert.
 5. In Gmail, from any device: archive a `To do` thread when it is handled, star one to
    ask the agent for help. Tracker updates wait in `node reply-watch.mjs` for your yes.
 
