@@ -101,18 +101,32 @@ the day's to-dos. It never sends, replies or deletes on its own; deleting the
 
 1. In Claude (claude.ai → Settings → Connectors), connect **Gmail** signed in as the
    **agent** mailbox. Claude Code uses the same connector.
-2. The mode is in review upstream (career-ops PR #8303) and not in a release yet.
-   Until it is, check out the PR branch somewhere and point this script at it:
+2. The mode is in review upstream (career-ops PR #8303, with the optional status
+   labels in #8962) and not in a release yet. Until it is, check out the PR branch
+   in `.mailrun/` inside this folder (gitignored) and point this script at it.
+   `feature/mailbox-status-labels` has both PRs; use `feature/mailbox-mode` if you
+   do not want status labels:
 
    ```sh
-   git clone --branch feature/mailbox-mode https://github.com/SalvadorCorreia/career-ops ~/career-ops-mailbox
-   (cd ~/career-ops-mailbox && npm install --ignore-scripts)
-   echo "mailbox_checkout: ~/career-ops-mailbox" >> ~/.config/job-hunting-suite/config.yaml
+   git clone --branch feature/mailbox-status-labels https://github.com/SalvadorCorreia/career-ops .mailrun
+   (cd .mailrun && npm install --ignore-scripts)
+   echo "mailbox_checkout: $PWD/.mailrun" >> ~/.config/job-hunting-suite/config.yaml
+   ```
+
+   If you already have a career-ops fork checked out, `git worktree add <suite>/.mailrun
+   feature/mailbox-status-labels` from it works too.
+
+   Status labels are off unless `config/profile.yml` in your data folder has:
+
+   ```yaml
+   mailbox_status_labels:
+     enabled: true
+     prefix: "career-ops/Status"   # keeps every label under career-ops/
    ```
 
    Once a career-ops release has `modes/mailbox.md`, update your career-ops
-   (`npm run update`), use the mode there, and delete the clone and this script.
-3. Try it by hand: open your AI CLI in that clone with `CAREER_OPS_ROOT` set to your
+   (`npm run update`), use the mode there, and delete `.mailrun/` and this script.
+3. Try it by hand: open your AI CLI in `.mailrun` with `CAREER_OPS_ROOT` set to your
    data folder, then ask for the `mailbox` mode. It shows the label changes and asks
    before applying them.
 4. Every day: schedule `bin/mailbox-run` (cron or a systemd timer) and set `data_root:`
